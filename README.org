@@ -8,11 +8,11 @@
 
 #+begin_export html
 <p style="text-align: center">
-  <a href="https://opensource.org/license/mit"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg?style=flat-square" alt="MIT License" /></a>
-  <a href="https://www.gnu.org/software/guile/"><img src="https://img.shields.io/badge/Guile-3.0-f0c040.svg?style=flat-square" alt="Guile 3.0" /></a>
-  <a href="#from-the-guix-channel"><img src="https://img.shields.io/badge/Guix-channel-6f4e9c.svg?style=flat-square" alt="GNU Guix channel" /></a>
-  <a href="#from-the-nix-flake"><img src="https://img.shields.io/badge/Nix-flake-5277C3.svg?style=flat-square" alt="Nix flake" /></a>
-  <a href="#what-gets-written"><img src="https://img.shields.io/badge/output-HTML%20%C2%B7%20PDF%20%C2%B7%20text-0f766e.svg?style=flat-square" alt="HTML, PDF and plain-text output" /></a>
+  <img src="./badges/license-mit.svg" alt="MIT license" />
+  <img src="./badges/guile-3.0.svg" alt="Guile 3.0" />
+  <img src="./badges/guix-channel.svg" alt="Guix channel" />
+  <img src="./badges/nix-flake.svg" alt="Nix flake" />
+  <img src="./badges/output-html-pdf-text.svg" alt="HTML, PDF and text output" />
 </p>
 #+end_export
 
