@@ -149,3 +149,9 @@ guile-dokgen 0.23.2 and the rest of the collection at the same commit.
 *** Modified
 
 - ~assq-ref-all-or-lang~ now will return empty string as fallback if no entry is found in the alist, instead of the lookup key.
+** 1.5.13 (2026-11-30)
+
+*** Changed
+
+- The release logic is one ritual, the same in every project: `maak release' writes the copies, the notes, the commit, the tag, the push and the release on the forge.
+
