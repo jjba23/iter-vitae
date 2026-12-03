@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit VERITAS_RUN_BENCHMARKS=false guile --fresh-auto-compile -
 %{_datadir}/iter-vitae/resources
 
 %changelog
+* Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.9.0
+- A persona can now carry document-zoom, one CSS zoom on the document element between 0.5 and 1.5, so a CV that runs a page over is printed smaller instead of rewritten: the layout reflows, the page stays one A4 and --format pdf comes out with fewer pages. The new --zoom option takes the same number and wins over the persona, which is the quickest way to find the value to write down, and a value outside the range is refused before the destination is cleared. A page at the drawn size carries no inline style, so unscaled CVs are unchanged. The bundled CV uses 0.88, which brings its English, Dutch and Spanish renderings to two pages, and its headline now reads Senior DevOps Engineer.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.8.0
 - language-proficiency-style shows the languages as one line each: a persona that sets it to 'list gets "Dutch – Full professional" instead of the reading, speaking and writing table, with the middle of the three scores as the level so an outlier in one skill cannot decide the claim. 'table stays the default and renders exactly as before, ats and --format text follow the setting, and a misspelt value is refused instead of silently printing the table. The bundled CV uses the compact style and gained the author's Albert Heijn role.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.1
