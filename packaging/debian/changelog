@@ -1,3 +1,9 @@
+iter-vitae (2.0.0-1) unstable; urgency=medium
+
+  * The persona is written in a DSL now: one define-persona form per file, a (job ...) per job, a (language ...) per language, a (bullet ...) per line, a translation as a bare string for every locale or a locale form such as (nl "Nederlands"). Underneath there are records (<persona>, <entry>, <language>) and persona->settings lowers them to the settings alist the themes already read, so a persona file written before 2.0 renders the same document: the two bundled CVs were converted and diffed against their 1.9.1 output, fifteen documents each, and came out byte-identical. A helper returns fields and (fields ...) splices a computed list of them into a job or the persona, the DSL refuses an unknown field by name, and the renderer ignores the DSL's own procedure bindings so that an alist persona keeps working. The quick start, a new persona-DSL section and the field reference document both formats; the wizard still writes the alist one.
+
+ -- Josep Bigorra <jjbigorra@gmail.com>  Thu, 03 Dec 2026 13:29:34 +0100
+
 iter-vitae (1.9.1-1) unstable; urgency=medium
 
   * sift now formats and checks the tree: maak fmt writes the formatting, maak lint is the gate, both run inside the pinned shell, and CI runs the lint before the tests. sift is pinned in manifest.scm, so the version that formats a file is the version that checks it, and the rules live in sift.yaml with the three this tree cannot satisfy excluded and the reason written beside them. The whole tree was reformatted and everything the linter reported was fixed rather than silenced: bindings renamed so no initializer refers to the name it binds, single-branch if written as when, eq? on characters and numbers as char=? and eqv?, the three rules the personas and Guile's module-ref shorthand make unusable turned off with their reason, and a test spec that called delete-file-tree through a module that never exported it. No document renders differently.
