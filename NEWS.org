@@ -15,6 +15,12 @@ Nothing yet.
 
 *[Released]*
 
+** v2.1.0 (2026-12-03)
+
+*** Changed
+
+- The wizard writes the DSL: iter-vitae --init now produces one define-persona form — (name (en "Ada")), a (job (name ...) (bullet ...)) per job, (language 'en "English" 5), (heading 'education (en "Studies")) — instead of a define per setting, so the file it hands you is the one the README documents. That needed the two fields the DSL still left as plain variables: (heading 'KEY ...) renames a section and (proficiency 'LOCALE label ...) relabels the five-level scale of one language, both lowered like every other field. Two smaller gaps the wizard found are closed as well: (skills ...) accepts a translated skill so a multilingual skill list keeps its languages, and the sub-field constructors take several values, which a translated job name needs. With the record carrying all of it, the renderer no longer needs its special case for titles and language-proficiency — the record is read first, a module binding that is not a procedure second, the defaults last — so a DSL file that still defines those two by hand, and every alist persona, keeps working.
+
 ** v2.0.0 (2026-12-03)
 
 *** Changed
