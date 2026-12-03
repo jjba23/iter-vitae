@@ -285,10 +285,12 @@ To run Iter Vitae:
 - *A web browser* — GNU IceCat or Firefox to read the HTML. For ~--format pdf~,
   install Chromium, Google Chrome, Microsoft Edge or Brave; the launcher finds
   it on ~PATH~ or through ~ITER_VITAE_BROWSER~.
-- *No network* — rendering is entirely local. The =fatum=, =lapis= and
-  =ef-cyprus= themes do load web fonts and icon fonts from the network /when
-  the page is opened/, so use =fundamental= or =ats= on an air-gapped machine,
-  or host those fonts yourself.
+- *No network* — rendering is entirely local, and the document you get is a
+  single HTML file. The visual themes then ask for the self-hosted faces when
+  the page is opened: =fatum= only for those, =lapis= and =ef-cyprus= also for
+  the Phosphor icon font. =fundamental= and =ats= ask for nothing at all. On an
+  air-gapped machine either host the faces yourself (see
+  [[#on-fonts][On fonts]]) or use =fundamental= or =ats=.
 
 To hack on Iter Vitae you additionally want [[https://codeberg.org/jjba23/maak][Maak]] (the task runner),
 [[https://codeberg.org/jjba23/veritas][Veritas]] (the test framework) and ~guile-dokgen~ (the API documentation
@@ -645,7 +647,7 @@ or =ats=.
 
 | Theme         | Mood                                                    | Good for                            |
 |---------------+---------------------------------------------------------+-------------------------------------|
-| ~fatum~       | Typographic, technical, slightly retro                   | Engineers, computer scientists      |
+| ~fatum~       | Warm editorial card, one sans face, light and dark mode  | Engineers, computer scientists      |
 | ~lapis~       | fatum's calmer sibling: greys and blues, serif prose     | Engineers who print and read a lot  |
 | ~ef-cyprus~   | Light, green accents, serif and mono faces, icon fonts   | A clean modern CV, any field        |
 | ~fundamental~ | No frills, one sans-serif font, minimal dependencies     | Plain, fast, offline-safe documents |
@@ -667,14 +669,28 @@ side by side in time.
 :END:
 
 Joe's (jjbigorra@gmail.com / jjba23) custom theme, showcasing the hacker nature
-and tailored for engineers, computer scientists and techies.
+and tailored for engineers, computer scientists and techies. It sets a CV as a
+warm editorial card: one type scale, one accent, and every hairline in the
+document drawn from the same token.
 
-It uses the bundled Olive CSS, Phosphor icons, and the three self-hosted
-families every theme is set in -- Work Sans, Source Serif 4 and JuliaMono. See
-[[#on-fonts][On fonts]] for where they come from. Skills become a compact
-monospaced tag row, section rules keep the eye
-moving down the page, and dedicated print rules remove the screen card and
-keep entries together on A4 paper.
+Everything is set in Work Sans -- names, section labels, prose and dates --
+with JuliaMono reserved for skill tags, so the page reads as one document
+rather than a collage of faces. Section labels are small capitals in the
+accent colour with a hairline running out to the margin, role and employer sit
+on the left of an entry with the date on the right and the place under them,
+and bullets are accent dots rather than the browser's own circles.
+
+The theme owns its stylesheet instead of assembling utility classes, and it
+fetches nothing: no icon font, no third-party request, so a rendered CV reads
+the same offline and tells no one who opened it. The screen rendering, the
+`prefers-color-scheme: dark` rendering and the printed sheet are one design in
+three sets of tokens -- body copy stays above 7:1 contrast in all of them, and
+the printed sheet pins the light tokens so a dark desktop never prints a dark
+page. Dedicated print rules set A4 type and keep entries together.
+
+#+begin_src scheme
+(define document-theme 'fatum)
+#+end_src
 
 ** lapis
 :PROPERTIES:
@@ -682,9 +698,9 @@ keep entries together on A4 paper.
 :END:
 
 Lapis is Latin for stone, and lapis lazuli is the blue stone the theme is
-named after. It is fatum's calmer sibling: the same layout, the same card and
-the same print rules, with the warm olive accents replaced by greys and blues
-and the typography turned around.
+named after. It is fatum's calmer sibling: the same card and the same print
+rules, with the warm olive accents replaced by greys and blues and the
+typography turned around.
 
 Prose is set in Source Serif 4, and everything that reads as data -- the role,
 the section labels, the dates, the skill tags and the table headers -- in
@@ -694,8 +710,8 @@ capitals. The palette comes from the Olive tokens: =onyx= for text, =stone= for
 surfaces and hairlines, =lapis-lazuli= for the accent rule and the section
 icons, and =jeans-blue= for links.
 
-It reuses the bundled Olive stylesheet and the Phosphor icons, so switching
-between fatum and lapis costs nothing and keeps both themes in step:
+It reuses the bundled Olive stylesheet and the Phosphor icons, so it costs
+nothing to switch to it from =ef-cyprus= and the two stay in step:
 
 #+begin_src scheme
 (define document-theme 'lapis)
@@ -1101,7 +1117,8 @@ For the curious, a render is four small steps:
 3. The chosen theme turns that persona into SXML — a Lisp representation of
    HTML — and inlines its stylesheet into the page.  That sheet is pruned to the
    classes the themes name (see `* Licensing`), so what is inlined is a few
-   kilobytes.
+   kilobytes, and the test suite holds every page to naming only classes its own
+   stylesheet paints.
 4. ~html.scm~ serialises the SXML to ~index.html~, or ~text.scm~ flattens the
    ATS body into ~resume.txt~.
 
@@ -1237,7 +1254,9 @@ The suite covers the pure helpers in ~(iter-vitae prelude)~, the SXML
 serializer, every bundled theme, the renderer and the command-line entrypoint.
 Renderer and CLI tests run the program in a subprocess against a temporary
 destination, so they exercise argument parsing, file generation and escaping
-exactly as a user would.
+exactly as a user would. The stylesheet tests also render every theme against
+the checked-in sheets and fail on any class a page names that its own CSS does
+not paint, which is what keeps a pruned sheet honest.
 
 Useful Veritas environment variables while iterating:
 
@@ -1299,9 +1318,9 @@ looking at ~resources/help.txt~.
 - *My theme is ignored* :: An unknown ~document-theme~ symbol falls back to
   =ef-cyprus=. Check the spelling, and remember it is a symbol (~'ats~), not a
   string.
-- *Fonts or icons are missing* :: =fatum=, =lapis= and =ef-cyprus= load web fonts and
-  Phosphor icons from the network when the page is displayed. =fundamental=
-  and =ats= are fully self-contained.
+- *Fonts or icons are missing* :: =fatum=, =lapis= and =ef-cyprus= load web fonts
+  from the network when the page is displayed, and =lapis= and =ef-cyprus= also
+  load the Phosphor icons. =fundamental= and =ats= are fully self-contained.
 - *The ATS output lost my emoji and my italics* :: That is deliberate:
   parsers should not have to guess at markup. Keep the pretty version for
   humans and the =ats= version for the robots.
@@ -1395,13 +1414,12 @@ Every theme is set in three libre families, all under the SIL Open Font License
 
 - *Work Sans* for prose -- the `font-sans' of a document, and the face a
   heading, a role and a skills list are set in where the theme does not say
-  otherwise;
+  otherwise; `fatum' is set in it from the name to the dates;
 - *Source Serif 4* for serif text -- long-form prose, and the `font-serif'
-  utility, which the `fatum' theme reaches for and which sets all of the prose
-  in `lapis';
-- *JuliaMono* for code -- the `font-mono' utility, which sets a skill tag, a
-  code span and a date column in the `fatum' theme, the `lapis' labels,
-  headings and dates, and the monospaced run in `ef-cyprus'.
+  utility, which sets all of the prose in `lapis';
+- *JuliaMono* for code -- the `font-mono' utility, which sets a skill tag and a
+  code span in the `fatum' theme, the `lapis' labels, headings and dates, and
+  the monospaced run in `ef-cyprus'.
 
 Work Sans and Source Serif 4 are variable fonts, so one file per style carries
 the whole weight axis; JuliaMono ships static weights, hence two files split at
