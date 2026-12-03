@@ -162,40 +162,34 @@ as the module ~(iter-vitae persona)~.
 #+begin_src scheme
 ;;; my-cv.scm
 (define-module (iter-vitae persona)
-  #:declarative? #t)
+  #:declarative? #t
+  #:use-module (iter-vitae dsl))
 
-(define document-theme 'ef-cyprus)
-
-(define display-name
-  `((all . "Ada Example")))
-
-(define job-title
-  `((en . "Software Engineer")
-    (nl . "Softwareontwikkelaar")))
-
-(define personal-contact
-  `((emails . "ada@example.org")
-    (phone-numbers . "+31 612 345 678")))
-
-(define short-intro
-  `(((en . "I build small tools that respect their users.")
-     (nl . "Ik bouw kleine tools die hun gebruikers respecteren."))))
-
-(define jobs
-  `(((name (all . "Example B.V."))
-     (location (en . "Amsterdam, The Netherlands")
-               (nl . "Amsterdam, Nederland"))
-     (position (en . "Software Engineer")
-               (nl . "Softwareontwikkelaar"))
-     (time (en . "2020 => present")
-           (nl . "2020 => heden"))
-     (experience ((en . "Shipped software that people actually use.")
-                  (nl . "Leverde software die mensen echt gebruiken."))))))
+(define-persona
+  (name "Ada Example")
+  (title (en "Software Engineer")
+         (nl "Softwareontwikkelaar"))
+  (email "ada@example.org")
+  (phone "+31 612 345 678")
+  (summary (en "I build small tools that respect their users.")
+           (nl "Ik bouw kleine tools die hun gebruikers respecteren."))
+  (job (name "Example B.V.")
+       (location (en "Amsterdam, The Netherlands")
+                 (nl "Amsterdam, Nederland"))
+       (position (en "Software Engineer")
+                 (nl "Softwareontwikkelaar"))
+       (time (en "2020 => present")
+             (nl "2020 => heden"))
+       (bullet (en "Shipped software that people actually use.")
+               (nl "Leverde software die mensen echt gebruiken.")))
+  (theme 'ef-cyprus))
 #+end_src
 
-Only ~display-name~ and ~job-title~ are required. Leave a field out and it is
-simply empty. The ~(all . "…")~ key means “use this in every language”; the
-other keys are locale codes.
+Leave a field out and it keeps its default; a field that repeats — another
+~(job ...)~, another ~(bullet ...)~ — is written again. A bare string is the
+same in every language, and a locale form such as ~(nl "…")~ translates it.
+[[#persona-dsl][The persona DSL]] has every field; a file that defines the settings directly,
+which is what Iter Vitae 1.x asked for, still renders exactly the same.
 
 If you would rather answer questions than write Scheme by hand, let the wizard
 draft the file for you:
@@ -817,10 +811,98 @@ is the point of writing your CV in Lisp.
 Here follows an explanation of all the fields and possibilities that
 ~iter-vitae~ provides you.
 
-Iter Vitae gives you the power of Lisp to define your CV. That means we mostly
-work with idiomatic data structures, especially ~list~ and ~alist~
-(association lists). Some of those alists contain language-specific content,
-and as such we call them ~translation-alist~, e.g.
+Iter Vitae gives you the power of Lisp to define your CV. Since 2.0 a persona is
+written in a small DSL: one ~define-persona~ form, a ~(job ...)~ per job, a
+~(language ...)~ per language, and a translation is a bare string (the same in
+every locale) or a locale form such as ~(nl "Nederlands")~.
+
+** The persona DSL
+:PROPERTIES:
+:CUSTOM_ID: persona-dsl
+:END:
+
+A whole persona, in the form the bundled CVs use:
+
+#+begin_src scheme
+(define-module (iter-vitae persona)
+  #:declarative? #t
+  #:use-module (iter-vitae dsl))
+
+(define-persona
+  (name "Ada Lovelace")
+  (title (en "Engineer") (nl "Ingenieur"))
+  (title-link "https://en.wikipedia.org/wiki/Engineer")
+  (email "ada@example.org")
+  (phone "+31 6 1234 5678")
+  (links (blog "example.org") (code "codeberg.org/ada"))
+  (address "Amsterdam, The Netherlands")
+  (summary (en "I write software.") (nl "Ik schrijf software."))
+  (skills "Scheme" "SQL")
+  (language 'en "English" 5)
+  (language 'nl "Nederlands" 4 4 3)
+  (job (name "Acme")
+       (position (en "Engineer"))
+       (time (en "2020 => present"))
+       (bullet (en "Built things") (nl "Bouwde dingen"))
+       (bullet (en "Wrote the tests.")))
+  (education (name "Universidade do Algarve")
+             (position (en "BSc Information Technology"))
+             (time (en "2016 => 2019")))
+  (interests (en "Restoring old bicycles."))
+  (theme 'fatum)
+  (zoom 0.92)
+  (language-style 'list))
+#+end_src
+
+Every field is ~(field value ...)~.  A field that can repeat is written again:
+a second ~(job ...)~, another ~(language ...)~, another ~(address ...)~, another
+~(bullet ...)~.  The values are ordinary Scheme — a string, a locale form, or a
+sub-field such as ~(position ...)~ — so ~map~, a ~define~d helper and a
+~begin~-free function all still work.
+
+| Field                                          | What it takes                                        |
+|------------------------------------------------+------------------------------------------------------|
+| ~(name TEXT)~                                  | Your name.                                           |
+| ~(title ...)~, ~(title-link URL)~              | The headline under your name, and the link behind it. |
+| ~(email ADDRESS)~, ~(phone NUMBER)~            | Contact details; omit either to hide it.             |
+| ~(links (blog URL) (code URL) (linked-in URL))~| The sites a theme may list in its footer.            |
+| ~(address ...)~                                | One line of the address, repeatable.                 |
+| ~(driver-licences ...)~                        | One licence, repeatable.                             |
+| ~(summary ...)~                                | One paragraph of your profile, repeatable.           |
+| ~(skills "..." "...")~                         | Skills as plain strings, for a scanner to find.      |
+| ~(language CODE NAME LEVELS...)~               | ~'en "English" 5~ for one level, or ~4 4 3~ for reading, speaking and writing. |
+| ~(job (name ...) (location ...) (position ...) (time ...) (bullet ...))~ | A job; ~bullet~ repeats.          |
+| ~(education ...)~                              | A degree or course, with the same fields as a job.   |
+| ~(interests ...)~                              | One interest, repeatable.                            |
+| ~(picture PATH)~                               | A portrait, as a path, an ~https://~ URL or a ~data:~ URI. |
+| ~(theme 'fatum)~                               | ~'fatum~, ~'lapis~, ~'ef-cyprus~, ~'fundamental~ or ~'ats~. |
+| ~(zoom 0.92)~                                  | Scale from 0.5 to 1.5, so a long CV fits fewer pages. |
+| ~(language-style 'list)~                       | ~'table~ (the default) or ~'list~, one line per language. |
+
+A field the form does not mention keeps [[file:src/iter-vitae/defaults.scm][its default]], which is also why a
+persona can be four lines long.  The two settings that hold a data structure
+rather than a text — ~titles~, the headings you rename, and
+~language-proficiency~, the labels of the five-level scale — stay plain
+variables in the same file:
+
+#+begin_src scheme
+(define titles
+  '((education (en . "Studies") (nl . "Opleiding"))))
+#+end_src
+
+The bundled personas are written this way: [[file:populus/vega.scm][populus/vega.scm]] is the short one
+and [[file:populus/joe.scm][populus/joe.scm]] the multilingual one.
+
+** The alist format (still supported)
+:PROPERTIES:
+:CUSTOM_ID: alist-format
+:END:
+
+A persona file that predates the DSL, or one the wizard writes, defines the
+settings directly instead of calling ~define-persona~.  It works exactly as it
+did, and it is what the DSL lowers to: mostly ~list~ and ~alist~ (association
+lists).  Some of those alists contain language-specific content, and as such we
+call them ~translation-alist~, e.g.
 
 #+begin_src scheme
 `((en . "Software Engineer ⚙️")
@@ -843,6 +925,10 @@ Some variables have sensible defaults, and as such can be skipped from
 customization: look at [[file:src/iter-vitae/defaults.scm][the defaults]] for the full list and for commented
 examples of every field. Bear in mind that some themes might require additional
 variables that are not in other themes.
+
+A DSL persona and an alist persona render the same document: the record the DSL
+builds is lowered to these settings before a theme ever sees it, which is how
+the two formats stay one format with two spellings.
 
 ** Inline HTML
 :PROPERTIES:
@@ -887,7 +973,10 @@ When in doubt, leave the field commented out.
 :CUSTOM_ID: field-reference
 :END:
 
-The following variables are read by Iter Vitae to construct a CV:
+The following variables are read by Iter Vitae to construct a CV.  They are the
+settings the [[#persona-dsl][persona DSL]] lowers to: write the form in a DSL file, or define
+the setting directly in one that predates it — the renderer reads the same
+alist either way.
 
 - ~titles~ :: an alist of ~translation-alist~ with the header of each section,
   in the languages you want. The defaults already cover English, Dutch and
@@ -1000,8 +1089,26 @@ see [[file:populus/vega.scm][populus/vega.scm]].
 :END:
 
 Because a persona is just Scheme, the repetitive parts are yours to remove.
-This helper builds job entries, so each new job is four arguments and a list of
-bullets:
+With the DSL a helper returns *fields* — pairs — and `(fields …)` splices a
+computed list of them into the job or the persona it is written in:
+
+#+begin_src scheme
+(define (talks titles)
+  (map (lambda (title)
+         (bullet (en (string-append title " (talk)"))))
+       titles))
+
+(define-persona
+  (name "Ada Example")
+  (job (name "Example B.V.")
+       (position (en "Engineer"))
+       (bullet (en "Built the thing."))
+       (fields (talks '("Reproducible CVs" "Small tools"))))
+  (fields (list (language 'en "English" 5))))
+#+end_src
+
+In a persona file that defines the settings directly, the same idea builds job
+entries as alists instead:
 
 #+begin_src scheme
 (define (entry name position time location . bullets)
@@ -1066,7 +1173,10 @@ iter-vitae --init --locales en,nl,es --file my-cv.scm
 The generated file stores real translation alists, for example
 ~((en . "Software Engineer") (nl . "Softwareontwikkelaar"))~, instead of an
 ~(all . "…")~ fallback. That means editing one language does not disturb the
-others. After saving a multi-language persona, the wizard also suggests:
+others. The wizard writes the alist format rather than the
+[[#persona-dsl][persona DSL]] — both render the same document, and rewriting a
+generated file in the DSL is a copy and a rename per field. After saving a
+multi-language persona, the wizard also suggests:
 
 #+begin_src shell
 iter-vitae --all-locales --file my-cv.scm --destination dist

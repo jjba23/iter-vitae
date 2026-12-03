@@ -262,6 +262,37 @@ printf '%s\\n' '%PDF-1.4' '%% fake' > \"$output\"
                  (expect-not-contains html
                                       "Ada & Bob <CEO>"
                                       "raw display name"))))))))
+    (test "a persona file written in the DSL renders"
+      (assert-no-error
+        (lambda ()
+          (call-with-temp-dir
+           (lambda (root)
+             (let* ((file (in-vicinity root "persona.scm"))
+                    (resources (make-resources
+                                (in-vicinity root "resources")))
+                    (destination (in-vicinity root "dist")))
+               (write-file file dsl-persona-source)
+               (let-values (((status _output)
+                             (run-guile
+                              "-c"
+                              (render-expression file destination resources
+                                                 #:all-locales? #t))))
+                 (expect-equal 0 status "renderer exit status")
+                 (let ((english
+                        (read-file
+                         (in-vicinity (in-vicinity destination "en")
+                                      "index.html"))))
+                   (expect-contains english "Ada Lovelace" "name")
+                   (expect-contains english "Acme" "employer")
+                   (expect-contains english "Built things" "bullet")
+                   (expect-contains english "Engineer" "job title")
+                   (expect-contains english "Native or bilingual"
+                                    "language level")
+                   (expect-true
+                    (file-exists?
+                     (in-vicinity (in-vicinity destination "nl")
+                                  "index.html"))
+                    "the Dutch locale directory")))))))))
     (test "a persona file can zoom the whole document"
       (assert-no-error
         (lambda ()

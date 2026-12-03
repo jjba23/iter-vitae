@@ -25,6 +25,7 @@
             sample-persona
             rich-persona
             bilingual-persona
+            dsl-persona-source
             with-theme
             persona-file
             expect-true
@@ -220,7 +221,26 @@
     (lambda ()
       (display "(define-module (iter-vitae persona)\n  #:declarative? #t)\n")
       (for-each (lambda (pair)
-                  (format #t "(define ~a '~s)~%"
-                          (car pair)
-                          (cdr pair)))
+                  (format #t "(define ~a '~s)~%" (car pair) (cdr pair)))
                 persona)))))
+
+;; A persona written in the DSL, as a test renders it through the renderer
+;; rather than through the page constructor: the record has to survive being
+;; loaded from a file and lowered in a subprocess.
+(define dsl-persona-source
+  "\
+(define-module (iter-vitae persona)
+  #:declarative? #t
+  #:use-module (iter-vitae dsl))
+
+(define-persona
+  (name \"Ada Lovelace\")
+  (title (en \"Engineer\") (nl \"Ingenieur\"))
+  (email \"ada@example.org\")
+  (job (name \"Acme\")
+       (position (en \"Engineer\"))
+       (time (en \"2020 => now\"))
+       (bullet (en \"Built things\") (nl \"Bouwde dingen\")))
+  (language 'en \"English\" 5)
+  (theme 'fatum))
+")

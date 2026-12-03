@@ -39,6 +39,7 @@
   #:use-module (iter-vitae html)
   #:use-module (iter-vitae pdf)
   #:use-module (iter-vitae prelude)
+  #:use-module (iter-vitae dsl)
   #:use-module (iter-vitae text)
   #:use-module (iter-vitae theme registry)
   #:export (render-curriculum persona-locales))
@@ -121,6 +122,30 @@
         (remove (lambda (pair)
                   (eq? (car pair) 'document-theme))
                 persona)))
+
+;; A persona file written with `define-persona' binds `persona' to a record in
+;; the module it defines.  A file that predates the DSL binds none, and its
+;; settings are read one by one as before.
+(define (loaded-persona)
+  (let* ((module (resolve-module '(iter-vitae persona)))
+         (variable (module-variable module 'persona)))
+    (and variable
+      (variable-bound? variable)
+      (let ((value (variable-ref variable)))
+        (and (persona? value) value)))))
+
+;; The binding a persona file gave a setting, if any.  A DSL file imports the
+;; DSL's own procedures into its module, so a procedure here is a name the DSL
+;; owns rather than a setting the file wrote.
+(define (persona-variable name)
+  (let* ((module (resolve-module '(iter-vitae persona)))
+         (variable (module-variable module name)))
+    (and variable (variable-bound? variable) (variable-ref variable))))
+
+(define (default-setting name)
+  (let* ((module (resolve-module '(iter-vitae defaults)))
+         (variable (module-variable module name)))
+    (and variable (variable-bound? variable) (variable-ref variable))))
 
 ;; Write the HTML source of one document.
 (define* (write-html #:key persona locale destination resources)
@@ -238,52 +263,63 @@
     ;; choose person to generate curriculum vitae for
     (load file)
 
-    (let* (;; build a persona by blending defaults and user settings
+    (let* (;; a persona file written with `define-persona' binds a record; one
+           ;; that predates the DSL binds the settings themselves.  Either way
+           ;; the themes read the same alist, so the two never diverge.
+           (record (loaded-persona))
+           (settings (if record (persona->settings record) '()))
+           (setting
+            (lambda (name)
+              (or (assq-ref settings name)
+                (let ((own (persona-variable name)))
+                  (and (not (procedure? own)) own))
+                (default-setting name))))
+           ;; build a persona by blending defaults and user settings
            (persona `((display-name unquote
-                                    (get-setting 'display-name))
+                                    (setting 'display-name))
                       (job-title unquote
-                                 (get-setting 'job-title))
+                                 (setting 'job-title))
                       (job-title-link unquote
-                                      (get-setting 'job-title-link))
+                                      (setting 'job-title-link))
                       (personal-contact unquote
-                                        (get-setting 'personal-contact))
+                                        (setting 'personal-contact))
                       (personal-links unquote
-                                      (get-setting 'personal-links))
+                                      (setting 'personal-links))
                       (address-lines unquote
-                                     (get-setting 'address-lines))
+                                     (setting 'address-lines))
                       (driver-licenses unquote
-                                       (get-setting 'driver-licenses))
+                                       (setting 'driver-licenses))
                       (interests-hobbies unquote
-                                         (get-setting 'interests-hobbies))
+                                         (setting 'interests-hobbies))
                       (languages unquote
-                                 (get-setting 'languages))
+                                 (setting 'languages))
                       (language-proficiency unquote
-                                            (get-setting 'language-proficiency))
+                                            (setting 'language-proficiency))
                       (language-proficiency-style unquote
-                                                  (get-setting
+                                                  (setting
                                                    'language-proficiency-style))
                       ;; The command line wins over the persona, so a scale
                       ;; can be tried before it is written into the file.
                       (document-zoom unquote
                                      (or zoom
-                                       (get-setting 'document-zoom)))
+                                       (setting 'document-zoom)))
                       (education unquote
-                                 (get-setting 'education))
+                                 (setting 'education))
                       (titles unquote
-                              (get-setting 'titles))
+                              (setting 'titles))
                       (short-intro unquote
-                                   (get-setting 'short-intro))
+                                   (setting 'short-intro))
                       (skills unquote
-                              (get-setting 'skills))
+                              (setting 'skills))
                       (jobs unquote
-                            (get-setting 'jobs))
+                            (setting 'jobs))
                       (profile-picture unquote
                                        (and (not (eq? document-format 'text))
                                          (resolve-profile-picture
-                                          (get-setting 'profile-picture)
+                                          (setting 'profile-picture)
                                           (dirname (canonicalize-path file)))))
                       (document-theme unquote
-                                      (get-setting 'document-theme))))
+                                      (setting 'document-theme))))
            (themes (if all-themes?
                      document-themes
                      (list (normalize-theme
