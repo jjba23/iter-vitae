@@ -526,6 +526,7 @@ iter-vitae [OPTIONS]
 | ~--all-themes~            |          | Render every theme under ~DEST/THEME/~ (HTML or PDF).             |
 | ~-d~, ~--destination~ DIR | ~./dist~ | Output directory. It is emptied before each run.                |
 | ~-F~, ~--format~ FORMAT   | ~html~   | ~html~, ~text~ or ~pdf~ (A4, via headless Chromium/Chrome).       |
+| ~-z~, ~--zoom~ FACTOR     | persona  | Scale the page (~0.5~–~1.5~); wins over ~document-zoom~.          |
 | ~-r~, ~--resources~ DIR   | bundled  | Where the theme stylesheets live; source runs only.             |
 | ~-h~, ~--help~            |          | Print the help text and exit.                                   |
 
@@ -555,6 +556,9 @@ iter-vitae --all-themes --format pdf --file ~/documents/my-cv.scm --destination 
 
 # Plain text for an online application form
 iter-vitae --format text --file ~/documents/my-cv.scm --destination ~/documents/dist
+
+# The same CV at 90 percent, to see whether it now fits one page fewer
+iter-vitae --format pdf --zoom 0.9 --file ~/documents/my-cv.scm --destination ~/documents/dist
 
 # A CV for one specific posting, in a branch of its own
 git switch -c application/acme
@@ -628,6 +632,17 @@ The output is ~themes/ats/resume.pdf~, ~themes/fatum/resume.pdf~,
 ~themes/lapis/resume.pdf~, ~themes/ef-cyprus/resume.pdf~ and
 ~themes/fundamental/resume.pdf~. Add
 ~--all-locales~ to get a PDF for each translation as well.
+
+When a CV spills onto one page too many, print it smaller rather than cutting
+content: ~--zoom~ takes the same number the persona field ~document-zoom~
+carries, so a value can be tried before it is written down. The page stays one
+A4 and everything in it scales — text, spacing, rules — because the zoom is a
+CSS ~zoom~ on the document element, which the print path honours.
+
+#+begin_src shell
+iter-vitae --format pdf --zoom 0.88 \
+    --file ~/documents/my-cv.scm --destination ~/documents/dist
+#+end_src
 
 To publish it, copy ~dist/~ to your web server, or serve it locally while you
 iterate:
@@ -882,6 +897,13 @@ The following variables are read by Iter Vitae to construct a CV:
 - ~document-theme~ :: a symbol with the visual theme to apply: ~'fatum~,
   ~'ef-cyprus~, ~'fundamental~ or ~'ats~. See
   [[#supported-document-themes][Supported document themes]].
+- ~document-zoom~ :: a number from ~0.5~ to ~1.5~ that scales the whole
+  document, so a CV that runs a page over can be printed smaller instead of
+  rewritten. ~1~ is the design as drawn and writes no inline style; ~0.92~
+  prints at ninety-two percent. The ~--zoom~ option overrides it for one run,
+  which is the quickest way to find the value to keep here:
+  ~iter-vitae --format pdf --zoom 0.9 -f my-cv.scm -d dist~, then read the
+  page count. Anything outside the range is refused.
 - ~display-name~ :: a *required* ~translation-alist~ with the person's name.
 - ~profile-picture~ :: an optional string pointing at a portrait. Use a path
   relative to the persona file, an absolute path, an ~https://~ URL or a

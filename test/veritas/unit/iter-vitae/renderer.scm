@@ -18,15 +18,17 @@
 
 (define* (render-expression file destination resources
                             #:key (locale 'en) (output-format "html")
-                            (all-locales? #f) (all-themes? #f))
+                            (all-locales? #f) (all-themes? #f)
+                            (zoom #f))
   (format #f
-          "((@(iter-vitae renderer) render-curriculum) #:locale '~a #:destination ~s #:resources ~s #:format ~s #:all-locales? ~a #:all-themes? ~a #:file ~s)"
+          "((@(iter-vitae renderer) render-curriculum) #:locale '~a #:destination ~s #:resources ~s #:format ~s #:all-locales? ~a #:all-themes? ~a ~a#:file ~s)"
           locale
           destination
           resources
           output-format
           (if all-locales? "#t" "#f")
           (if all-themes? "#t" "#f")
+          (if zoom (format #f "#:zoom ~a " zoom) "")
           file))
 
 (define* (render #:key (root (make-temp-dir))
@@ -37,7 +39,8 @@
                  (locale 'en)
                  (output-format "html")
                  (all-locales? #f)
-                 (all-themes? #f))
+                 (all-themes? #f)
+                 (zoom #f))
   "Prepare a persona and resource tree under @var{root}, then render it."
   (let* ((file (in-vicinity root "persona.scm"))
          (resources (make-resources (in-vicinity root resources-name)))
@@ -54,7 +57,8 @@
                                                 #:all-locales?
                                                 all-locales?
                                                 #:all-themes?
-                                                all-themes?))))
+                                                all-themes?
+                                                #:zoom zoom))))
       (values status output file resources destination))))
 
 (define (index-path destination)
@@ -258,6 +262,38 @@ printf '%s\\n' '%PDF-1.4' '%% fake' > \"$output\"
                          (expect-not-contains html
                                               "Ada & Bob <CEO>"
                                               "raw display name"))))))))
+         (test "a persona file can zoom the whole document"
+               (assert-no-error
+                (lambda ()
+                  (call-with-temp-dir
+                   (lambda (root)
+                     (let-values (((status output file resources destination)
+                                   (render #:root root
+                                           #:theme 'fatum
+                                           #:persona
+                                           (acons 'document-zoom 0.9
+                                                  rich-persona))))
+                       (expect-equal 0 status "renderer exit status")
+                       (expect-contains (read-index destination)
+                                        "style=\"zoom: 0.9\""
+                                        "zoom declaration")))))))
+         (test "the command line zoom wins over the persona"
+               (assert-no-error
+                (lambda ()
+                  (call-with-temp-dir
+                   (lambda (root)
+                     (let-values (((status output file resources destination)
+                                   (render #:root root
+                                           #:theme 'fatum
+                                           #:zoom 0.85
+                                           #:persona
+                                           (acons 'document-zoom 0.9
+                                                  rich-persona))))
+                       (expect-equal 0 status "renderer exit status")
+                       (let ((html (read-index destination)))
+                         (expect-contains html "zoom: 0.85" "overridden zoom")
+                         (expect-not-contains html "zoom: 0.9"
+                                             "persona zoom"))))))))
          (test "a persona file can ask for the compact language line"
                (assert-no-error
                 (lambda ()

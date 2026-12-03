@@ -195,7 +195,7 @@
 
 (define* (render-curriculum #:key locale (destination "./dist")
                             (resources "resources") file (format "html")
-                            (all-locales? #f) (all-themes? #f))
+                            (all-locales? #f) (all-themes? #f) zoom)
   (let* ((resources (or resources "resources"))
          (destination (or destination "./dist"))
          ;; `load' searches the Guile load path for a relative name.  Resolve
@@ -216,6 +216,8 @@
                                     format)))))
     ;; Validate before touching the destination, so a typo cannot delete an
     ;; existing resume and then fail.
+    (when zoom
+      (document-zoom zoom))
     (when (and all-themes? (eq? document-format 'text))
       (error "--all-themes cannot be combined with --format text"))
     (when (eq? document-format 'pdf)
@@ -231,6 +233,7 @@
     (log-info "\tformat: ~a" output-format)
     (log-info "\tall locales: ~a" (if all-locales? "yes" "no"))
     (log-info "\tall themes: ~a" (if all-themes? "yes" "no"))
+    (log-info "\tzoom: ~a" (or zoom "the persona's"))
 
     ;; choose person to generate curriculum vitae for
     (load file)
@@ -259,6 +262,11 @@
                       (language-proficiency-style unquote
                                                   (get-setting
                                                    'language-proficiency-style))
+                      ;; The command line wins over the persona, so a scale
+                      ;; can be tried before it is written into the file.
+                      (document-zoom unquote
+                                     (or zoom
+                                         (get-setting 'document-zoom)))
                       (education unquote
                                  (get-setting 'education))
                       (titles unquote

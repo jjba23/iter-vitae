@@ -308,7 +308,8 @@
 ;; carries the onyx, stone, lapis-lazuli and jeans-blue utilities and the
 ;; `font-serif' face, so a second asset would only duplicate two megabytes.
 (define* (lapis-html-template #:key title body locale persona resources)
-  `("<!DOCTYPE html>" (html (@ (lang ,(locale-code locale)))
+  `("<!DOCTYPE html>" (html (@ (lang ,(locale-code locale))
+                               ,@(document-zoom-attribute persona))
                             (head (title ,title)
                                   (link (@ (rel stylesheet)
                                            (type text/css)

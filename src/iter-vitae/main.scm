@@ -25,6 +25,8 @@
                                    (value #t))
                         (format (single-char #\F)
                                 (value #t))
+                        (zoom (single-char #\z)
+                              (value #t))
                         (init (single-char #\i))
                         (all-locales)
                         (all-themes)
@@ -41,6 +43,14 @@
                                 'resources #f))
          (format (option-ref options
                              'format "html"))
+         ;; A scale is easier to try than to describe, so the flag takes a
+         ;; number and the renderer decides whether the page can be read at
+         ;; that size.
+         (zoom (let ((value (option-ref options 'zoom #f)))
+                 (and value
+                      (or (string->number value)
+                          (error "The --zoom option needs a number, e.g. --zoom 0.92:"
+                                 value)))))
          (locale (option-ref options
                              'locale "en"))
          (locales (option-ref options 'locales #f))
@@ -60,6 +70,7 @@
                              #:destination destination
                              #:resources resources
                              #:format format
+                             #:zoom zoom
                              #:all-locales? all-locales?
                              #:all-themes? all-themes?
                              #:file file)))))

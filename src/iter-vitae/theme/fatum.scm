@@ -557,7 +557,8 @@ a.fatum-role:hover {
 ")
 
 (define* (fatum-html-template #:key title body locale persona resources)
-  `("<!DOCTYPE html>" (html (@ (lang ,(locale-code locale)))
+  `("<!DOCTYPE html>" (html (@ (lang ,(locale-code locale))
+                               ,@(document-zoom-attribute persona))
                             (head (meta (@ (charset "UTF-8")))
                                   (title ,title)
                                   (meta (@ (name "viewport")

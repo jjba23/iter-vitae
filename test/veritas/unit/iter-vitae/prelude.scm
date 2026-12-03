@@ -164,6 +164,9 @@
                                #:got (assoc-ref english 3))
                  (assert-equal #:expect "Native or bilingual"
                                #:got (assoc-ref english 5))))
+         (test "the document zoom defaults to one"
+               (assert-equal #:expect 1
+                             #:got (get-setting 'document-zoom)))
          (test "an unknown setting is #f instead of raising"
                (assert-no-error
                 (lambda ()
@@ -394,6 +397,39 @@
                                      (lambda () (log "~a + ~a = ~a"
                                                      1 2 3)))))))
 
+;; ---------------------------------------------------------------------------
+;; Document zoom
+;; ---------------------------------------------------------------------------
+
+(define zoom-suite
+  (suite "document zoom"
+         #:concurrent? #f
+         (test "an unset zoom adds no attribute"
+               (assert-equal #:expect '()
+                             #:got (document-zoom-attribute '())))
+         (test "a zoom of one adds no attribute"
+               (assert-equal #:expect '()
+                             #:got (document-zoom-attribute
+                                    '((document-zoom . 1))))
+               (assert-equal #:expect '()
+                             #:got (document-zoom-attribute
+                                    '((document-zoom . 1.0)))))
+         (test "a zoom below one becomes a style declaration"
+               (assert-equal #:expect '((style "zoom: 0.92"))
+                             #:got (document-zoom-attribute
+                                    '((document-zoom . 0.92)))))
+         (test "an out-of-range zoom is refused"
+               (assert-raises
+                (lambda ()
+                  (document-zoom-attribute '((document-zoom . 0.4)))))
+               (assert-raises
+                (lambda ()
+                  (document-zoom-attribute '((document-zoom . 2.5))))))
+         (test "a value that is not a number is refused"
+               (assert-raises
+                (lambda ()
+                  (document-zoom-attribute '((document-zoom . "big"))))))))
+
 (define (spec)
   (veritas-run class-suite
                locale-suite
@@ -403,6 +439,7 @@
                language-level-suite
                profile-picture-suite
                settings-suite
+               zoom-suite
                asset-suite
                filesystem-suite
                plain-text-suite

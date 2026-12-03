@@ -44,6 +44,13 @@ OPTIONS:
         PDF output needs Google Chrome, Chromium, Edge or Brave. Set
         ITER_VITAE_BROWSER to the executable if it is not found.
 
+    -z, --zoom FACTOR
+        Scale the whole document, so a CV that runs a page over can be
+        printed smaller instead of rewritten: 1 is the design as drawn and
+        0.92 prints it at ninety-two percent. A persona can carry the same
+        value as its document-zoom, and this option wins over it for one
+        run. Anything below 0.5 or above 1.5 is refused.
+
     -r, --resources DIRECTORY
         Where the bundled stylesheets live. Normally detected automatically.
 

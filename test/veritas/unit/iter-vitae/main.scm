@@ -70,7 +70,8 @@
                                                "-f" file
                                                "-d" destination
                                                "-l" "en"
-                                               "-r" resources)))
+                                               "-r" resources
+                                               "-z" "0.95")))
                         ((assert-equal #:expect 0 #:got status) vc)
                         ((assert-true (file-exists?
                                        (in-vicinity destination "index.html")))
@@ -170,6 +171,49 @@
                         ((assert-contains #:expect output
                                           #:got "Completed rendering")
                          vc)))))))
+         (test "scales the page with --zoom"
+               (lambda (vc)
+                 (call-with-temp-dir
+                  (lambda (root)
+                    (let* ((file (in-vicinity root "persona.scm"))
+                           (resources (make-resources
+                                       (in-vicinity root "resources")))
+                           (destination (in-vicinity root "dist")))
+                      (persona-file file (with-theme sample-persona 'ef-cyprus))
+                      (let-values (((status output)
+                                    (run-guile "-c"
+                                               "((@(iter-vitae main) main))"
+                                               "--file" file
+                                               "--destination" destination
+                                               "--resources" resources
+                                               "--zoom" "0.9")))
+                        ((assert-equal #:expect 0 #:got status) vc)
+                        ((assert-contains
+                          #:expect (read-index destination)
+                          #:got "zoom: 0.9")
+                         vc)))))))
+         (test "refuses a --zoom that is not a small number"
+               (lambda (vc)
+                 (call-with-temp-dir
+                  (lambda (root)
+                    (let* ((file (in-vicinity root "persona.scm"))
+                           (resources (make-resources
+                                       (in-vicinity root "resources")))
+                           (destination (in-vicinity root "dist")))
+                      (persona-file file (with-theme sample-persona 'ef-cyprus))
+                      (let ((statuses
+                             (map (lambda (value)
+                                    (let-values (((status output)
+                                                  (run-guile
+                                                   "-c"
+                                                   "((@(iter-vitae main) main))"
+                                                   "--file" file
+                                                   "--destination" destination
+                                                   "--resources" resources
+                                                   "--zoom" value)))
+                                      status))
+                                  '("big" "0.2" "3"))))
+                        ((assert-false (member 0 statuses)) vc)))))))
          (test "uses ./resources when --resources is omitted"
                (lambda (vc)
                  (call-with-temp-dir

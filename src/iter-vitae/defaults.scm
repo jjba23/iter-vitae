@@ -15,6 +15,7 @@
                          languages
                          language-proficiency
                          language-proficiency-style
+                         document-zoom
                          education
                          titles
                          skills
@@ -174,6 +175,19 @@
 ;;
 (define language-proficiency-style
   'table)
+
+;; Scale of the whole document, so a CV that runs a page over can be printed
+;; smaller rather than rewritten.  1 keeps the design as drawn; 0.92 prints it
+;; at ninety-two percent.  Any number from 0.5 to 1.5 is accepted, and the
+;; `--zoom' option overrides it for one run without editing this file.
+;;
+;; example:
+;;
+;; (define document-zoom
+;;   0.92)
+;;
+(define document-zoom
+  1)
 
 ;; Education and certifications of persona
 ;;

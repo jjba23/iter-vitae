@@ -35,6 +35,8 @@
                         language-proficiency-summary
                         proficiency-phrase
                         language-line
+                        document-zoom
+                        document-zoom-attribute
                         job-title-link
                         build-asset-library
                         load-asset-library
@@ -309,6 +311,27 @@
   (let ((level (language-proficiency-summary persona locale language)))
     `((strong ,(assq-ref-all-or-lang (assq-ref language 'name) locale))
       ,@(if level (list " – " level) '()))))
+
+;; A CV that runs a page over is easier to shrink than to rewrite, so a
+;; persona can zoom the whole document.  The value is the CSS zoom of the
+;; document element: 1 is the design as drawn, a tenth below it prints at
+;; ninety percent.  Outside this range the page stops being legible, so a typo
+;; is refused rather than shipped to a recruiter.
+(define (document-zoom zoom)
+  (unless (and (number? zoom) (>= zoom 0.5) (<= zoom 1.5))
+    (error "document-zoom must be a number between 0.5 and 1.5:" zoom))
+  zoom)
+
+;; The zoom a persona asks for, as an attribute list a theme splices into its
+;; document element.  A page at the drawn size carries no inline style at all,
+;; so an unscaled CV is byte-for-byte what it was before this setting existed.
+(define (document-zoom-attribute persona)
+  (let ((zoom (document-zoom (or (and persona
+                                      (assq-ref persona 'document-zoom))
+                                 1))))
+    (if (= zoom 1)
+        '()
+        `((style ,(string-append "zoom: " (number->string zoom)))))))
 
 ;; Read one entry of the persona's personal-contact alist, or #f when absent.
 (define (personal-contact-value persona key)

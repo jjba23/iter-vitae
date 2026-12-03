@@ -448,7 +448,8 @@ li {
 
 (define* (ats-html-template #:key title body locale persona resources)
   `("<!DOCTYPE html>"
-    (html (@ (lang ,(locale-code locale)))
+    (html (@ (lang ,(locale-code locale))
+              ,@(document-zoom-attribute persona))
           (head (meta (@ (charset "UTF-8")))
                 (meta (@ (name "viewport")
                          (content "width=device-width, initial-scale=1.0")))
