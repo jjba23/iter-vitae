@@ -249,15 +249,34 @@
   "Developer's setup."
   (hot-reload))
 
+;;; The Olive CSS release this project is set in.  The stylesheets are fetched
+;;; from that tag rather than from a branch, so the rules a CV embeds are the
+;;; ones the release shipped, and the pruner that reads the themes' classes is
+;;; the same release's.
+(define olive-css-version
+  "2.3.0")
+
+(define (olive-css-stylesheet name)
+  "The address of the NAME stylesheet Olive CSS THIS RELEASE ships."
+  (~ "https://raw.githubusercontent.com/jjba23/olive-css/v~a/resources/css/~a.olive.min.css"
+     olive-css-version name))
+
 (define (olive-css)
-  (curl-download
-   "https://codeberg.org/jjba23/olive-css/raw/branch/trunk/resources/css/iter-vitae.olive.min.css"
-   #:output "./resources/css/iter-vitae.olive.min.css"
-   #:verbose? #t)
-  (curl-download
-   "https://codeberg.org/jjba23/olive-css/raw/branch/trunk/resources/css/fatum.olive.min.css"
-   #:output "./resources/css/fatum.olive.min.css"
-   #:verbose? #t))
+  "Refresh the stylesheets a CV embeds, pruned to the classes it uses.
+
+One step, no configuration: both release stylesheets are fetched, every class
+the themes and the renderer name is read out of `src' (`mk-class' arguments and
+SXML attributes), and only the rules those classes reach are written to
+`resources/css/'.  What a CV embeds is what a CV weighs, so the two megabytes a
+sheet started as become a few kilobytes in every generated page."
+  (for-each (lambda (name)
+              (curl-download (olive-css-stylesheet name)
+                             #:output (~ "/tmp/~a.olive.full.css" name)
+                             #:verbose? #t))
+            '("iter-vitae" "fatum"))
+  (time-machine-manifest-shell (list "guile" "-L" "./src"
+                                     "resources/olive-css/prune.scm")
+                               #:verbose? #t))
 
 ;; ====== Agent skills ======
 

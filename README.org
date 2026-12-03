@@ -1099,7 +1099,9 @@ For the curious, a render is four small steps:
    each setting with ~get-setting~, falling back to ~(iter-vitae defaults)~ for
    anything you did not define.
 3. The chosen theme turns that persona into SXML — a Lisp representation of
-   HTML — and inlines its stylesheet into the page.
+   HTML — and inlines its stylesheet into the page.  That sheet is pruned to the
+   classes the themes name (see `* Licensing`), so what is inlined is a few
+   kilobytes.
 4. ~html.scm~ serialises the SXML to ~index.html~, or ~text.scm~ flattens the
    ATS body into ~resume.txt~.
 
@@ -1377,7 +1379,11 @@ The documentation and examples, including this document, which are provided, are
 
 The bundled Olive CSS stylesheets in ~resources/css/~ come from the
 [[https://codeberg.org/jjba23/olive-css][olive-css]] project and remain under the GNU Lesser General Public License v3
-or later, as their own file headers state.
+or later, as their own file headers state.  They are pruned copies: ~maak
+olive-css~ fetches the sheets the pinned release ships and keeps only the rules
+the themes and the renderer name, because a theme inlines its sheet into the
+page it renders -- a CV carries a few kilobytes of CSS rather than two
+megabytes.
 
 ** On fonts
 :PROPERTIES:
