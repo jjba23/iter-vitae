@@ -42,9 +42,9 @@
     (linked-in . "linkedin.com/in/josepjba")))
 
 (define address-lines
-  '(((all . "1441KH Purmerend"))
-    ((en . "The Netherlands") (nl . "Nederland")
-     (es . "Países Bajos"))))
+  '(((en . "Purmerend, The Netherlands")
+     (nl . "Purmerend, Nederland")
+     (es . "Purmerend, Países Bajos"))))
 
 (define driver-licenses
   '(((en . "Category B (vehicles up to 3.5 t)")
@@ -80,6 +80,9 @@
         (3 . "Profesional")
         (4 . "Profesional pleno")
         (5 . "Nativo o bilingüe"))))
+
+(define language-proficiency-style
+  'list)
 
 (define languages
   '((en (name (en . "🇬🇧 English")
@@ -117,9 +120,9 @@
   '(((en . "Software engineer with full-stack experience and a DevOps mindset. I turn complex architectural problems into maintainable, high-impact code, from requirements gathering to production support.")
      (nl . "Software engineer met brede full-stack ervaring en een sterke DevOps-mentaliteit. Ik vertaal complexe architectuurvraagstukken naar onderhoudbare, impactvolle code, van requirements-analyse tot productieondersteuning.")
      (es . "Ingeniero de software con experiencia full-stack y mentalidad DevOps. Convierto problemas arquitectónicos complejos en código mantenible y de alto impacto, desde la definición de requisitos hasta el soporte en producción."))
-    ((en . "I deliver robust software with Scala, Kotlin, Java, Go and related technologies.")
-     (nl . "Ik lever robuuste software met Scala, Kotlin, Java, Go en aanverwante technologieën.")
-     (es . "Entrego software robusto con Scala, Kotlin, Java, Go y tecnologías relacionadas."))))
+    ((en . "I deliver robust software with Kotlin (Spring Boot), Java, Scala, Go, MongoDB and related technologies.")
+     (nl . "Ik lever robuuste software met Kotlin (Spring Boot), Java, Scala, Go, MongoDB en aanverwante technologieën.")
+     (es . "Entrego software robusto con Kotlin (Spring Boot), Java, Scala, Go, MongoDB y tecnologías relacionadas."))))
 
 ;; ====== Education ======
 
@@ -168,6 +171,36 @@
                   (es . "Asignaturas: Java, PHP, SQL, JavaScript, GNU/Linux, Excel, Alfresco BPM"))))))
 
 ;; ====== Jobs ======
+
+(define joe-job-albert-heijn
+  '((name (all . "Albert Heijn"))
+    (location (en . "Zaandam, The Netherlands")
+              (nl . "Zaandam, Nederland")
+              (es . "Zaandam, Países Bajos"))
+    (position (en . "Senior DevOps Engineer")
+              (nl . "Senior DevOps Engineer")
+              (es . "Ingeniero DevOps Senior"))
+    (time (en . "October 2026 => present")
+          (nl . "Oktober 2026 => heden")
+          (es . "Octubre 2026 => actualidad"))
+    (experience ((en . "Backend lead for the Contracts cluster: the Kotlin (Spring Boot) services of the sourcing stack — CTMS for supplier agreements, BOMS for B2B sales orders and the BOAP process layer — on MongoDB, Kafka and Azure Kubernetes.")
+                 (nl . "Backend lead van het Contracts-cluster: de Kotlin (Spring Boot) services van de sourcing-stack — CTMS voor leveranciersovereenkomsten, BOMS voor B2B-verkooporders en de BOAP-proceslaag — op MongoDB, Kafka en Azure Kubernetes.")
+                 (es . "Responsable del backend del clúster Contracts: los servicios Kotlin (Spring Boot) del stack de sourcing — CTMS para acuerdos con proveedores, BOMS para pedidos de venta B2B y la capa de proceso BOAP — sobre MongoDB, Kafka y Azure Kubernetes."))
+                ((en . "Delivered a breaking CTMS contract change end to end: the OpenAPI spec, the Kotlin entities, the MapStruct mappers, the test fixtures and an idempotent Mongock migration for the live MongoDB documents in tst, acc and production.")
+                 (nl . "Leverde een breaking contractwijziging in CTMS end-to-end op: de OpenAPI-specificatie, de Kotlin-entities, de MapStruct-mappers, de testfixtures en een idempotente Mongock-migratie voor de bestaande MongoDB-documenten in tst, acc en productie.")
+                 (es . "Entregué de extremo a extremo un cambio incompatible en el contrato de CTMS: la especificación OpenAPI, las entidades Kotlin, los mappers MapStruct, los fixtures de test y una migración Mongock idempotente para los documentos de MongoDB en tst, acc y producción."))
+                ((en . "Designed dual-slot credential rotation for the CTMS database secret in Terraform — two Atlas users offset by 180 days, published through Azure Key Vault with a 180-day expiry — so the previous credentials stay valid while pods restart onto the new ones.")
+                 (nl . "Ontwierp dual-slot credentialrotatie voor het databasesecret van CTMS in Terraform — twee Atlas-gebruikers met 180 dagen verschil, gepubliceerd via Azure Key Vault met een geldigheid van 180 dagen — zodat de oude inloggegevens geldig blijven terwijl pods overstappen op de nieuwe.")
+                 (es . "Diseñé la rotación de credenciales en dos ranuras para el secreto de base de datos de CTMS en Terraform — dos usuarios de Atlas con 180 días de diferencia, publicados vía Azure Key Vault con un plazo de 180 días — para que las credenciales anteriores sigan siendo válidas mientras los pods pasan a las nuevas."))
+                ((en . "Wrote the Azure Key Vault secret inventory and the rotation strategy behind it: Event Grid rotation, Azure Policy from Audit to Deny, alerting, the exception process, and a rollout and rollback plan.")
+                 (nl . "Schreef de inventarisatie van Azure Key Vault-secrets en de rotatiestrategie erachter: rotatie via Event Grid, Azure Policy van Audit naar Deny, alerting, het uitzonderingsproces en een uitrol- en rollbackplan.")
+                 (es . "Escribí el inventario de secretos de Azure Key Vault y la estrategia de rotación que lo acompaña: rotación con Event Grid, Azure Policy de Audit a Deny, alertas, el proceso de excepciones y un plan de despliegue y rollback."))
+                ((en . "Own the DevSecOps baseline of the three backends: OWASP dependency and container scans in the pipelines, secret scanning and rotation, and a technical-debt backlog that comes out of every review.")
+                 (nl . "Ben verantwoordelijk voor de DevSecOps-basis van de drie backends: OWASP-scans op dependencies en containers in de pipelines, secret scanning en rotatie, en een technical-debt-backlog die uit elke review komt.")
+                 (es . "Soy responsable de la base DevSecOps de los tres backends: análisis OWASP de dependencias y contenedores en los pipelines, escaneo y rotación de secretos y un backlog de deuda técnica que sale de cada revisión."))
+                ((en . "Raising the backend quality bar with the team: an agreed test pyramid with integration tests in the pipeline, Kotlin lint and formatting standards, and the hexagonal ports-and-adapters boundaries documented for CTMS, BOMS and BOAP.")
+                 (nl . "Verhoog samen met het team de kwaliteitslat van de backends: een afgesproken testpiramide met integratietests in de pipeline, Kotlin-lint- en formatteerstandaarden, en de hexagonale ports-and-adapters-grenzen gedocumenteerd voor CTMS, BOMS en BOAP.")
+                 (es . "Elevo el nivel de calidad del backend junto al equipo: una pirámide de tests acordada con pruebas de integración en el pipeline, estándares de lint y formato para Kotlin y los límites hexagonales de puertos y adaptadores documentados para CTMS, BOMS y BOAP.")))))
 
 (define joe-job-pro-warehouse
   '((name (all . "Pro Warehouse B.V."))
@@ -268,8 +301,8 @@
                  (es . "Automatización de la orquestación y el despliegue de contenedores utilizando Kubernetes, Docker, ArgoCD y Helm charts.")))))
 
 (define jobs
-  (list joe-job-vandebron joe-job-zorgdomein joe-job-ikea
-        joe-job-pro-warehouse))
+  (list joe-job-albert-heijn joe-job-vandebron joe-job-zorgdomein
+        joe-job-ikea joe-job-pro-warehouse))
 
 ;;; Skills
 
@@ -278,5 +311,5 @@
 
 (define skills
   (map skill
-       '("Scala" "Kotlin" "Java" "Go" "Kubernetes" "Terraform"
-         "PostgreSQL" "Kafka" "GraphQL" "AWS" "CI/CD")))
+       '("Kotlin" "Spring Boot" "MongoDB" "Scala" "Java" "Go" "Kubernetes"
+         "Terraform" "PostgreSQL" "Kafka" "GraphQL" "AWS" "CI/CD")))
