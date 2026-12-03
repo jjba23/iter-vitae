@@ -15,6 +15,12 @@ Nothing yet.
 
 *[Released]*
 
+** v1.9.1 (2026-12-03)
+
+*** Changed
+
+- sift now formats and checks the tree: maak fmt writes the formatting, maak lint is the gate, both run inside the pinned shell, and CI runs the lint before the tests. sift is pinned in manifest.scm, so the version that formats a file is the version that checks it, and the rules live in sift.yaml with the three this tree cannot satisfy excluded and the reason written beside them. The whole tree was reformatted and everything the linter reported was fixed rather than silenced: bindings renamed so no initializer refers to the name it binds, single-branch if written as when, eq? on characters and numbers as char=? and eqv?, the three rules the personas and Guile's module-ref shorthand make unusable turned off with their reason, and a test spec that called delete-file-tree through a module that never exported it. No document renders differently.
+
 ** v1.9.0 (2026-12-03)
 
 *** Changed
