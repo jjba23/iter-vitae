@@ -24,15 +24,20 @@
 (define document-theme
   'fatum)
 
+;; 0.93 measured as the largest scale that keeps the English CV on two A4
+;; pages, and 0.88 the one that keeps Dutch and Spanish there too.
+(define document-zoom
+  0.88)
+
 (define display-name
   '((all . "Josep Bigorra")))
 
 (define job-title-link
-  '((all . "https://en.wikipedia.org/wiki/Software_engineering")))
+  '((all . "https://en.wikipedia.org/wiki/DevOps")))
 
 (define job-title
-  '((en . "Software Engineer ⚙️") (nl . "Software Engineer ⚙️")
-    (es . "Ingeniero de Software ⚙️")))
+  '((en . "Senior DevOps Engineer ⚙️") (nl . "Senior DevOps Engineer ⚙️")
+    (es . "Ingeniero DevOps Senior ⚙️")))
 
 (define personal-contact
   '((emails . "jjbigorra@gmail.com") (phone-numbers . "+31 639825138")))
