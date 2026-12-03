@@ -258,6 +258,24 @@ printf '%s\\n' '%PDF-1.4' '%% fake' > \"$output\"
                          (expect-not-contains html
                                               "Ada & Bob <CEO>"
                                               "raw display name"))))))))
+         (test "a persona file can ask for the compact language line"
+               (assert-no-error
+                (lambda ()
+                  (call-with-temp-dir
+                   (lambda (root)
+                     (let-values (((status output file resources destination)
+                                   (render #:root root
+                                           #:theme 'fatum
+                                           #:persona
+                                           (acons 'language-proficiency-style
+                                                  'list
+                                                  rich-persona))))
+                       (expect-equal 0 status "renderer exit status")
+                       (let ((html (read-index destination)))
+                         (expect-not-contains html ">Reading<"
+                                              "reading column")
+                         (expect-contains html "Native or bilingual"
+                                          "compact English level"))))))))
          (test "writes resume.txt in plain-text format"
                (assert-no-error
                 (lambda ()

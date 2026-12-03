@@ -920,13 +920,22 @@ The following variables are read by Iter Vitae to construct a CV:
   Override it only when you need another language or wording. The wizard
   generates this table for the locales you select, and the visual themes show
   it as a compact reading / speaking / writing table.
+- ~language-proficiency-style~ :: how your languages are displayed. ~'table~,
+  the default, prints one column per skill. ~'list~ prints one line per
+  language with a single level — the middle of the three scores, so a
+  reading-only or writing-only outlier cannot decide the claim — which is
+  easier to read once a CV lists four or five languages. ~ats~ and
+  ~--format text~ follow the same choice, and any other value is refused
+  rather than quietly falling back to the table.
 - ~languages~ :: an ~alist~ detailing the languages you actually speak. Each
   key is a language code mapped to an ~alist~ containing a ~name~ (a
   ~translation-alist~ with the language's display name and optional emoji) and
   a ~proficiency~ field. The ~proficiency~ field is itself an ~alist~ mapping
   ~reading~, ~speaking~ and ~writing~ to levels 1–5. It is fine for the three
   scores to differ: reading is often stronger than speaking, for example.
-  List your strongest language first; recruiters scan the first line.
+  List your strongest language first; recruiters scan the first line. With
+  ~language-proficiency-style~ set to ~'list~ only the collapsed level is
+  printed, next to the language's name.
 - ~education~ :: a ~list~ of ~alist~ data structures detailing your academic
   background, courses and educational internships. Each entry expects ~name~
   (the institution), ~location~, ~position~ (the degree or course name),

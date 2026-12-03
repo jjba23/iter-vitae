@@ -14,6 +14,7 @@
                          interests-hobbies
                          languages
                          language-proficiency
+                         language-proficiency-style
                          education
                          titles
                          skills
@@ -160,6 +161,19 @@
         (3 . "Profesional")
         (4 . "Profesional pleno")
         (5 . "Nativo o bilingüe"))))
+
+;; How the languages are displayed.  `table' prints one column per skill,
+;; `list' prints one line per language carrying the middle of the three
+;; levels -- handier when a CV lists many languages.  The `ats' theme and
+;; `--format text' follow the same choice.
+;;
+;; example:
+;;
+;; (define language-proficiency-style
+;;   'list)
+;;
+(define language-proficiency-style
+  'table)
 
 ;; Education and certifications of persona
 ;;

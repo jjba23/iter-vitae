@@ -391,18 +391,14 @@ li {
                    (detail
                     (cond
                       ((null? skills) "")
-                      ((every (lambda (skill)
-                                (string=? (cdr (car skills)) (cdr skill)))
-                              skills)
-                       (string-append " - " (cdr (car skills))))
+                      ;; `list' claims one level per language, the middle of
+                      ;; the three skills; the table spells the skills out.
+                      ((eq? (language-proficiency-style persona) 'list)
+                       (let ((level (language-proficiency-summary
+                                     persona locale language)))
+                         (if level (string-append " - " level) "")))
                       (else
-                       (string-append
-                        " - "
-                        (string-join
-                         (map (lambda (skill)
-                                (format #f "~a: ~a" (car skill) (cdr skill)))
-                              skills)
-                         "; "))))))
+                       (string-append " - " (proficiency-phrase skills))))))
               (and (not (string-null? name))
                    `(li (strong ,name) ,detail))))
           (or (assq-ref persona 'languages) '()))))

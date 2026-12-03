@@ -612,7 +612,14 @@
   (language-proficiency-label persona locale level))
 
 (define* (render-languages #:key locale persona)
-  `(div (@ (class ,(mk-class '(w-full overflow-x-auto))))
+  (if (eq? (language-proficiency-style persona) 'list)
+      (map (lambda (language)
+             `(p (@ (class ,p-face))
+                 ,@(language-line #:locale locale
+                                  #:persona persona
+                                  #:language language)))
+           (assq-ref persona 'languages))
+      `(div (@ (class ,(mk-class '(w-full overflow-x-auto))))
         (table (@ (class ,(string-append "lapis-table " table-face)))
                (thead (tr (@ (class ,top-row-face))
                           (th (@ (class ,th-face))
@@ -665,7 +672,7 @@
                                                                       'proficiency)
                                                             'writing))))))
                             (assq-ref persona
-                                      'languages))))))
+                                      'languages)))))))
 
 (define* (lapis-main-body #:key locale persona)
   `((div (@ (class ,(mk-class '(lapis-header flex flex-col md:flex-row

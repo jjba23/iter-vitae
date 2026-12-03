@@ -256,6 +256,9 @@
                                  (get-setting 'languages))
                       (language-proficiency unquote
                                             (get-setting 'language-proficiency))
+                      (language-proficiency-style unquote
+                                                  (get-setting
+                                                   'language-proficiency-style))
                       (education unquote
                                  (get-setting 'education))
                       (titles unquote

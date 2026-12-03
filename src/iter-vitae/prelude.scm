@@ -31,6 +31,10 @@
                         persona-profile-picture
                         resolve-profile-picture
                         language-proficiency-label
+                        language-proficiency-style
+                        language-proficiency-summary
+                        proficiency-phrase
+                        language-line
                         job-title-link
                         build-asset-library
                         load-asset-library
@@ -254,6 +258,57 @@
                       (assq-ref-all-or-lang scale locale))))
     (and (list? labels)
          (assoc-ref labels level))))
+
+;; How a persona wants its languages shown: one column per skill (`table',
+;; the default) or one line per language (`list').  A misspelt value is
+;; refused instead of quietly printing the default: a CV is not the place to
+;; find out that a setting had no effect.
+(define (language-proficiency-style persona)
+  (let ((style (and persona (assq-ref persona 'language-proficiency-style))))
+    (cond ((eq? style 'list) 'list)
+          ((or (not style) (eq? style 'table)) 'table)
+          (else
+           (error
+            "Unknown language-proficiency-style; expected 'table or 'list:"
+            style)))))
+
+;; Collapse (label . level) pairs into one phrase: the level when every skill
+;; agrees, otherwise the skills spelled out.  The ats theme and the compact
+;; display both read this, so their wording cannot drift apart.
+(define (proficiency-phrase pairs)
+  (cond
+    ((null? pairs) "")
+    ((every (lambda (pair) (string=? (cdr (car pairs)) (cdr pair))) pairs)
+     (cdr (car pairs)))
+    (else
+     (string-join (map (lambda (pair)
+                         (format #f "~a: ~a" (car pair) (cdr pair)))
+                       pairs)
+                  "; "))))
+
+;; The one level the compact display claims for a language: the middle of its
+;; reading, speaking and writing scores, so a single outlier cannot decide the
+;; claim in either direction.  #f when the persona gave no level at all.
+(define* (language-proficiency-summary persona locale language)
+  (let* ((proficiency (and (list? language)
+                           (assq-ref language 'proficiency)))
+         (levels (if (list? proficiency)
+                     (sort (filter-map (lambda (column)
+                                         (assq-ref proficiency column))
+                                       '(reading speaking writing))
+                           <)
+                     '())))
+    (and (pair? levels)
+         (language-proficiency-label persona
+                                     locale
+                                     (list-ref levels
+                                               (quotient (length levels) 2))))))
+
+;; One language as a compact line: its name, then the level it claims.
+(define* (language-line #:key locale persona language)
+  (let ((level (language-proficiency-summary persona locale language)))
+    `((strong ,(assq-ref-all-or-lang (assq-ref language 'name) locale))
+      ,@(if level (list " – " level) '()))))
 
 ;; Read one entry of the persona's personal-contact alist, or #f when absent.
 (define (personal-contact-value persona key)

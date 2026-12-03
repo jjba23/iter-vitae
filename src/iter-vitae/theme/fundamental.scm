@@ -343,7 +343,14 @@
   (language-proficiency-label persona locale level))
 
 (define* (render-languages #:key locale persona)
-  `(div (@ (style "overflow-x: auto;"))
+  (if (eq? (language-proficiency-style persona) 'list)
+      (map (lambda (language)
+             `(p (@ (style ,p-style))
+                 ,@(language-line #:locale locale
+                                  #:persona persona
+                                  #:language language)))
+           (assq-ref persona 'languages))
+      `(div (@ (style "overflow-x: auto;"))
         (table (@ (style ,table-style))
                (thead (tr (th (@ (style ,th-style))
                               ,(assq-ref-all-or-lang
@@ -408,7 +415,7 @@
                                                                                 'proficiency)
                                                                                'writing)))))
                             (assq-ref persona
-                                      'languages))))))
+                                      'languages)))))))
 
 (define* (fundamental-main-body #:key locale persona)
   `((div (@ (style ,main-body-container-style))

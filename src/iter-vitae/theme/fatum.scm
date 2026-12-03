@@ -727,32 +727,39 @@ a.fatum-role:hover {
                  'education)))
 
 (define* (render-languages #:key locale persona)
-  (let* ((titles (assq-ref persona 'titles))
-         (title (lambda (key)
-                  (assq-ref-all-or-lang (assq-ref titles key) locale)))
-         ;; One proficiency per column, read from the same scale the plain-text
-         ;; theme uses, so the two can never drift apart.
-         (level (lambda (language column)
-                  (language-proficiency-label
-                   persona
-                   locale
-                   (assq-ref (assq-ref language 'proficiency) column)))))
-    `((div (@ (class "fatum-table-wrap"))
-           (table (@ (class "fatum-table"))
-                  (thead (tr (th ,(title 'language-name))
-                             (th ,(title 'reading))
-                             (th ,(title 'speaking))
-                             (th ,(title 'writing))))
-                  (tbody
-                   ,@(map (lambda (language)
-                            `(tr (td ,(assq-ref-all-or-lang
-                                       (assq-ref language 'name)
-                                       locale))
-                                 (td ,(level language 'reading))
-                                 (td ,(level language 'speaking))
-                                 (td ,(level language 'writing))))
-                          (assq-ref persona
-                                    'languages))))))))
+  (if (eq? (language-proficiency-style persona) 'list)
+      `((ul (@ (class "fatum-plain"))
+            ,@(map (lambda (language)
+                     `(li ,@(language-line #:locale locale
+                                           #:persona persona
+                                           #:language language)))
+                   (assq-ref persona 'languages))))
+      (let* ((titles (assq-ref persona 'titles))
+             (title (lambda (key)
+                      (assq-ref-all-or-lang (assq-ref titles key) locale)))
+             ;; One proficiency per column, read from the same scale the
+             ;; plain-text theme uses, so the two can never drift apart.
+             (level (lambda (language column)
+                      (language-proficiency-label
+                       persona
+                       locale
+                       (assq-ref (assq-ref language 'proficiency) column)))))
+        `((div (@ (class "fatum-table-wrap"))
+               (table (@ (class "fatum-table"))
+                      (thead (tr (th ,(title 'language-name))
+                                 (th ,(title 'reading))
+                                 (th ,(title 'speaking))
+                                 (th ,(title 'writing))))
+                      (tbody
+                       ,@(map (lambda (language)
+                                `(tr (td ,(assq-ref-all-or-lang
+                                           (assq-ref language 'name)
+                                           locale))
+                                     (td ,(level language 'reading))
+                                     (td ,(level language 'speaking))
+                                     (td ,(level language 'writing))))
+                              (assq-ref persona
+                                        'languages)))))))))
 
 (define* (render-driver-licenses #:key locale persona)
   `((ul (@ (class "fatum-plain"))
