@@ -36,12 +36,30 @@ persona=${ITER_VITAE_DEMO_PERSONA:-"$root/populus/vega.scm"}
 locale=${ITER_VITAE_DEMO_LOCALE:-en}
 output=${ITER_VITAE_DEMO_OUTPUT:-"$root/assets/iter-vitae-demo.gif"}
 
-themes=(ats fatum ef-cyprus fundamental)
-accents=('#64748b' '#d6b25e' '#7aa88a' '#5b8ca8')
-blurbs=('one column · ATS-first'
-        'typographic · technical'
-        'light · green · IBM Plex'
-        'minimal · offline-safe')
+# The tour is read from `(iter-vitae theme registry)' rather than written again
+# here, so a theme added to the registry can never be missing from the GIF.
+# Each theme still needs its own label, and the script stops and says so when
+# one is added without it.
+mapfile -t themes < <(guile -L "$root/src" -c '(begin (use-modules (iter-vitae theme registry) (ice-9 format)) (for-each (lambda (theme) (format #t "~a\n" theme)) document-themes))')
+[[ ${#themes[@]} -gt 0 ]] || die "the theme registry named no themes"
+
+declare -A accents=(
+  [ats]='#64748b'
+  [fatum]='#d6b25e'
+  [lapis]='#5b8ca8'
+  [ef-cyprus]='#7aa88a'
+  [fundamental]='#94a3b8')
+declare -A blurbs=(
+  [ats]='one column · ATS-first'
+  [fatum]='typographic · technical'
+  [lapis]='serif prose · greys and blues'
+  [ef-cyprus]='light · green · print rules'
+  [fundamental]='minimal · offline-safe')
+
+for theme in "${themes[@]}"; do
+  [[ -n ${accents[$theme]:-} ]] || die "no accent bar for $theme; add one to this script"
+  [[ -n ${blurbs[$theme]:-} ]] || die "no label for $theme; add one to this script"
+done
 
 # The browser viewport is a little taller than the composed frame.  The
 # capture is scaled down to FRAME_WIDTH and cropped at FRAME_HEIGHT; the
@@ -154,6 +172,7 @@ capture() {
   }
 }
 
+frames=()
 for i in "${!themes[@]}"; do
   theme=${themes[$i]}
   printf 'Rendering %s...\n' "$theme"
@@ -162,7 +181,7 @@ for i in "${!themes[@]}"; do
   sed "s/'${source_theme})/'${theme})/" "$persona" > "$theme_persona"
 
   # A typo in the source file or a theme-name change should fail loudly rather
-  # than silently generate the same theme four times.
+  # than silently generate the same theme twice.
   grep -Fq "'${theme})" "$theme_persona" ||
     die "could not switch $persona to $theme"
 
@@ -178,31 +197,31 @@ for i in "${!themes[@]}"; do
 
   capture "$theme"
 
-  printf 'Composing %s (%s)...\n' "$theme" "${blurbs[$i]}"
+  printf 'Composing %s (%s)...\n' "$theme" "${blurbs[$theme]}"
   index=$(printf '%02d' "$((i + 1))")
+  total=$(printf '%02d' "${#themes[@]}")
   "${magick[@]}" "$tmp/shots/$theme.png" \
     -resize ${frame_width}x \
     -background '#ffffff' -gravity north \
     -extent ${frame_width}x${frame_height} +repage \
     -background '#0b1220' -gravity south -splice 0x${footer_height} \
-    -fill "${accents[$i]}" \
+    -fill "${accents[$theme]}" \
     -draw "rectangle 0,${frame_height} ${frame_width},$((frame_height + 4))" \
     -font "$font_bold" -pointsize 23 -fill '#f8fafc' \
     -gravity southwest -annotate +40+38 "$theme" \
     -font "$font_regular" -pointsize 14 -fill '#94a3b8' \
-    -gravity southwest -annotate +40+17 "${blurbs[$i]}" \
+    -gravity southwest -annotate +40+17 "${blurbs[$theme]}" \
     -font "$font_bold" -pointsize 18 -fill '#94a3b8' \
-    -gravity southeast -annotate +40+38 "$index / 04" \
+    -gravity southeast -annotate +40+38 "$index / $total" \
     +gravity "$tmp/frame-$theme.png"
+  frames+=("$tmp/frame-$theme.png")
 done
 
 printf 'Writing %s...\n' "$output"
 mkdir -p "$(dirname "$output")"
-"${magick[@]}" -delay 320 -loop 0 \
-  "$tmp/frame-ats.png" \
-  "$tmp/frame-fatum.png" \
-  "$tmp/frame-ef-cyprus.png" \
-  "$tmp/frame-fundamental.png" \
+# The frames are named in theme order rather than by a glob, which would sort
+# them alphabetically and show `ef-cyprus' second.
+"${magick[@]}" -delay 320 -loop 0 "${frames[@]}" \
   -layers optimize -strip "$tmp/iter-vitae-demo.gif"
 
 mv "$tmp/iter-vitae-demo.gif" "$output"

@@ -63,13 +63,14 @@ I can keep going with a lot of motivation. Changelog and release notes live in
 :CUSTOM_ID: demo
 :END:
 
-#+attr_html: :width 860px :alt Animated tour: the same CV rendered in the ats, fatum, ef-cyprus and fundamental themes
+#+attr_html: :width 860px :alt Animated tour: the same CV rendered in all five themes, ats, fatum, lapis, ef-cyprus and fundamental
 [[file:assets/iter-vitae-demo.gif]]
 
-/Four of the five themes, one persona. The same file — [[file:populus/vega.scm][populus/vega.scm]] — rendered with
-=ats=, =fatum=, =ef-cyprus= and =fundamental=; only the =document-theme= symbol
-changes. The tour starts with the ATS-safe version, then shows the visual
-themes. Every frame is a real screenshot of the generated HTML./
+/Every theme, one persona. The same file — [[file:populus/vega.scm][populus/vega.scm]] — rendered with
+=ats=, =fatum=, =lapis=, =ef-cyprus= and =fundamental=; only the =document-theme=
+symbol changes. The tour starts with the ATS-safe version, then shows the
+visual themes in the order the theme registry lists them. Every frame is a real
+screenshot of the generated HTML./
 
 The demo is not a mockup. [[file:scripts/generate-demo][=scripts/generate-demo=]] renders the persona once
 per theme, captures each page in headless Chromium, and composes the GIF. Run
@@ -660,8 +661,8 @@ Pick one in your persona file:
 #+end_src
 
 An unknown symbol falls back to =ef-cyprus=, so a typo never leaves you without
-a document. The animated tour at the top of this README shows four of them
-side by side in time.
+a document. The animated tour at the top of this README shows all of them side
+by side in time, in the order the theme registry lists them.
 
 ** fatum
 :PROPERTIES:
@@ -1351,7 +1352,9 @@ Ways to help, in no particular order:
 - *Improve the documentation*, including this README — clarity fixes are real
   fixes.
 - *Regenerate the demo.* If you change a theme or the demo persona, rerun
-  [[file:scripts/generate-demo][=scripts/generate-demo=]] so the visual stays honest.
+  [[file:scripts/generate-demo][=scripts/generate-demo=]] so the visual stays honest. A new theme belongs in
+  the =themes= array at the top of that script, in the order the registry lists
+  it; the frame counter follows the array.
 - *Package it* for your distribution, or keep an existing recipe honest.
 - *Send a patch.* Fork the repository, branch from ~trunk~, keep one logical
   change per commit, run ~maak test~ and ~maak fmt~ before sending, and add a

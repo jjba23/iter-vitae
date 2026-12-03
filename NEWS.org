@@ -15,6 +15,13 @@ Nothing yet.
 
 *[Released]*
 
+** v1.7.1 (2026-12-03)
+
+*** Fixed
+
+- The README demo showed four of the five themes: `scripts/generate-demo` carried its own list of themes, so `lapis` never appeared in the tour even though the theme was registered and `--all-themes` rendered it. The list is now read from `(iter-vitae theme registry)`, the same list the renderer and `--all-themes` use, and the script stops with a clear message when a theme has no label or accent bar yet. The frame order and the `NN / NN` counter follow that list, so the tour runs `ats`, `fatum`, `lapis`, `ef-cyprus`, `fundamental` and `ef-cyprus` no longer sorts second.
+- The `ef-cyprus` frame was labelled `IBM Plex`, a face the theme does not set; it now says what the frame shows. The README says the tour covers every theme, in the registry's order, instead of naming four.
+
 ** v1.7.0 (2026-12-03)
 
 *** Added
