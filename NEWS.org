@@ -15,6 +15,12 @@ Nothing yet.
 
 *[Released]*
 
+** v2.1.1 (2026-12-03)
+
+*** Changed
+
+- The Albert Heijn entry of the bundled CV reads like a CV again: five one-sentence bullets in place of six that named internal systems, environment names and library details. They say what the work was — leading a Kotlin backend, landing an API contract change with the teams that consume it, rotating a database credential without downtime, owning the security baseline, raising the quality bar — and leave the architecture where it belongs. The shorter entry also lets the page be printed at 0.92 instead of 0.88, the same two A4 pages in English, Dutch and Spanish in slightly larger type; 0.93 was measured as the largest scale all three still fit in.
+
 ** v2.1.0 (2026-12-03)
 
 *** Changed
