@@ -15,6 +15,12 @@ Nothing yet.
 
 *[Released]*
 
+** v1.8.0 (2026-12-03)
+
+*** Changed
+
+- language-proficiency-style shows the languages as one line each: a persona that sets it to 'list gets "Dutch – Full professional" instead of the reading, speaking and writing table, with the middle of the three scores as the level so an outlier in one skill cannot decide the claim. 'table stays the default and renders exactly as before, ats and --format text follow the setting, and a misspelt value is refused instead of silently printing the table. The bundled CV uses the compact style and gained the author's Albert Heijn role.
+
 ** v1.7.1 (2026-12-03)
 
 *** Fixed

@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit VERITAS_RUN_BENCHMARKS=false guile --fresh-auto-compile -
 %{_datadir}/iter-vitae/resources
 
 %changelog
+* Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.8.0
+- language-proficiency-style shows the languages as one line each: a persona that sets it to 'list gets "Dutch – Full professional" instead of the reading, speaking and writing table, with the middle of the three scores as the level so an outlier in one skill cannot decide the claim. 'table stays the default and renders exactly as before, ats and --format text follow the setting, and a misspelt value is refused instead of silently printing the table. The bundled CV uses the compact style and gained the author's Albert Heijn role.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.1
 - The README demo shows every theme: `scripts/generate-demo` reads its list from `(iter-vitae theme registry)` instead of carrying its own, so `lapis` is in the tour, the frame order and the counter follow that list, and a theme added to the registry without a label stops the script rather than silently missing the GIF.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.0
