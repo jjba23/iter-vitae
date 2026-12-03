@@ -869,26 +869,22 @@ sub-field such as ~(position ...)~ — so ~map~, a ~define~d helper and a
 | ~(address ...)~                                | One line of the address, repeatable.                 |
 | ~(driver-licences ...)~                        | One licence, repeatable.                             |
 | ~(summary ...)~                                | One paragraph of your profile, repeatable.           |
-| ~(skills "..." "...")~                         | Skills as plain strings, for a scanner to find.      |
+| ~(skills "..." "...")~                         | Skills as plain strings, for a scanner to find; a ~(translation ...)~ gives one a language of its own. |
 | ~(language CODE NAME LEVELS...)~               | ~'en "English" 5~ for one level, or ~4 4 3~ for reading, speaking and writing. |
 | ~(job (name ...) (location ...) (position ...) (time ...) (bullet ...))~ | A job; ~bullet~ repeats.          |
 | ~(education ...)~                              | A degree or course, with the same fields as a job.   |
 | ~(interests ...)~                              | One interest, repeatable.                            |
+| ~(heading 'KEY ...)~                           | Renames one section, e.g. ~(heading 'education (en "Studies"))~. The key is a heading of the defaults. |
+| ~(proficiency 'LOCALE LABEL...)~               | Replaces the five labels of the scale for one locale. |
 | ~(picture PATH)~                               | A portrait, as a path, an ~https://~ URL or a ~data:~ URI. |
 | ~(theme 'fatum)~                               | ~'fatum~, ~'lapis~, ~'ef-cyprus~, ~'fundamental~ or ~'ats~. |
 | ~(zoom 0.92)~                                  | Scale from 0.5 to 1.5, so a long CV fits fewer pages. |
 | ~(language-style 'list)~                       | ~'table~ (the default) or ~'list~, one line per language. |
 
 A field the form does not mention keeps [[file:src/iter-vitae/defaults.scm][its default]], which is also why a
-persona can be four lines long.  The two settings that hold a data structure
-rather than a text — ~titles~, the headings you rename, and
-~language-proficiency~, the labels of the five-level scale — stay plain
-variables in the same file:
-
-#+begin_src scheme
-(define titles
-  '((education (en . "Studies") (nl . "Opleiding"))))
-#+end_src
+persona can be four lines long.  A symbol the DSL takes — a theme, a language
+code, a heading key — is written quoted, because it is a name and not a
+variable: ~(theme 'fatum)~.
 
 The bundled personas are written this way: [[file:populus/vega.scm][populus/vega.scm]] is the short one
 and [[file:populus/joe.scm][populus/joe.scm]] the multilingual one.
@@ -898,9 +894,9 @@ and [[file:populus/joe.scm][populus/joe.scm]] the multilingual one.
 :CUSTOM_ID: alist-format
 :END:
 
-A persona file that predates the DSL, or one the wizard writes, defines the
-settings directly instead of calling ~define-persona~.  It works exactly as it
-did, and it is what the DSL lowers to: mostly ~list~ and ~alist~ (association
+A persona file that predates the DSL defines the settings directly instead of
+calling ~define-persona~.  It works exactly as it did, and it is what the DSL
+lowers to: mostly ~list~ and ~alist~ (association
 lists).  Some of those alists contain language-specific content, and as such we
 call them ~translation-alist~, e.g.
 
@@ -1139,7 +1135,8 @@ Org table. It is Lisp; there is no plugin API to wait for.
 
 The wizard is for the days when you want a CV, not a Scheme exercise. It asks
 plain-language questions, shows a review, and writes a persona file you can
-edit afterwards.
+edit afterwards — the same [[#persona-dsl][persona DSL]] the README documents: one
+~define-persona~ form, with a ~(job ...)~ per job.
 
 #+begin_src shell
 iter-vitae --init --file my-cv.scm
@@ -1170,13 +1167,10 @@ codes directly:
 iter-vitae --init --locales en,nl,es --file my-cv.scm
 #+end_src
 
-The generated file stores real translation alists, for example
-~((en . "Software Engineer") (nl . "Softwareontwikkelaar"))~, instead of an
-~(all . "…")~ fallback. That means editing one language does not disturb the
-others. The wizard writes the alist format rather than the
-[[#persona-dsl][persona DSL]] — both render the same document, and rewriting a
-generated file in the DSL is a copy and a rename per field. After saving a
-multi-language persona, the wizard also suggests:
+The generated file is written in the [[#persona-dsl][persona DSL]]: one ~define-persona~
+form, with a locale form per language such as ~(nl "Softwareontwikkelaar")~
+instead of an ~(all . "…")~ fallback, so editing one language does not disturb
+the others. After saving a multi-language persona, the wizard also suggests:
 
 #+begin_src shell
 iter-vitae --all-locales --file my-cv.scm --destination dist

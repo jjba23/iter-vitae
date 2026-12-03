@@ -554,208 +554,199 @@
   (let ((entry (assq key persona)))
     (and entry (cdr entry))))
 
-;; Render one translated value.  A string is legacy data and keeps the
-;; language-independent `all' fallback; an alist becomes a real translation
-;; such as ((en . "Ada") (nl . "Ada")).
-(define (render-translation value)
+;; A value written as DSL text.  Strings go through `~s', so a quote or a
+;; backslash in an answer survives the round trip.
+(define (dsl-string value)
+  (format #f "~s" value))
+
+;; One translation as DSL text: a bare string when it says the same thing in
+;; every locale, otherwise a locale form per language.  The DSL's `translation'
+;; reads `all' first, so a string is the honest spelling of a fallback.
+(define (dsl-translation translation)
   (cond
-    ((string? value)
-     (format #f "((all . ~s))" value))
-    ((or (not value) (null? value))
-     "()")
+    ((string? translation) (dsl-string translation))
+    ((or (not translation) (null? translation)) #f)
     (else
-      (format #f "(~a)"
-              (string-join
-               (map (lambda (pair)
-                      (format #f "(~a . ~s)" (car pair) (cdr pair)))
-                    value)
-               " ")))))
+      (let ((all (assq-ref translation 'all)))
+        (if all
+          (dsl-string all)
+          (string-join
+           (map (lambda (pair)
+                  (format #f "(~a ~s)" (car pair) (cdr pair)))
+                translation)
+           " "))))))
 
-;; A list of translated values, as Iter Vitae expects for address lines,
-;; paragraphs, skills and bullet points.  Each item can be a legacy string or
-;; its own translation-alist.
-(define (translation-list values)
-  (format #f "(~a)"
-          (string-join (map render-translation (or values '())) " ")))
+;; A value as one DSL expression: a string when it says the same thing
+;; everywhere, and a `(translation ...)' when it is per-locale.  The name of a
+;; language and a translated skill take one expression, not a value list.
+(define (dsl-value translation)
+  (cond
+    ((string? translation) (dsl-string translation))
+    ((or (not translation) (null? translation)) #f)
+    (else
+      (let* ((all (assq-ref translation 'all))
+             (text (dsl-translation translation)))
+        (if all
+          (dsl-string all)
+          (and text (format #f "(translation ~a)" text)))))))
 
-(define (emit-translation-list port field values)
-  (let ((given (or values '())))
-    (unless (null? given)
-      (format port "(define ~a\n  `~a)\n\n"
-              field
-              (translation-list given)))))
+(define (dsl-name translation)
+  (dsl-value translation))
 
-(define (render-job job)
-  (format #f "((name . ~a)
-   (location . ~a)
-   (position . ~a)
-   (time . ~a)
-   (experience . ~a))"
-          (render-translation (assq-ref job 'name))
-          (render-translation (assq-ref job 'location))
-          (render-translation (assq-ref job 'position))
-          (render-translation (assq-ref job 'time))
-          (if (null? (assq-ref job 'experience))
-            "()"
-            (translation-list (assq-ref job 'experience)))))
+(define (dsl-field name translation)
+  (let ((text (dsl-translation translation)))
+    (and text (format #f "  (~a ~a)" name text))))
 
-(define (emit-entries port field entries render)
-  (let ((given (or entries '())))
-    (unless (null? given)
-      (format port "(define ~a\n  `(~a))\n\n"
-              field
-              (string-join (map render given) "\n   ")))))
+(define (dsl-fields name translations)
+  (filter-map (lambda (translation) (dsl-field name translation))
+              (or translations '())))
 
-(define (render-language language)
+;; A line of a `job' or an `education' form, nested one level in.
+(define (dsl-sub-field name translation)
+  (let ((text (dsl-translation translation)))
+    (and text (format #f "(~a ~a)" name text))))
+
+(define (dsl-entry form entry)
+  (let* ((name (symbol->string form))
+         (indent (make-string (+ 4 (string-length name)) #\space))
+         (fields
+          (filter-map identity
+                      (list (dsl-sub-field 'name (assq-ref entry 'name))
+                            (dsl-sub-field 'location
+                                           (assq-ref entry 'location))
+                            (dsl-sub-field 'position
+                                           (assq-ref entry 'position))
+                            (dsl-sub-field 'time (assq-ref entry 'time)))))
+         (bullets (filter-map
+                   (lambda (bullet) (dsl-sub-field 'bullet bullet))
+                   (or (assq-ref entry 'experience) '())))
+         (all (append fields bullets)))
+    (and (pair? all)
+      (format #f "  (~a ~a)" name (string-join all (string-append "\n" indent))))))
+
+(define (dsl-entries form entries)
+  (filter-map (lambda (entry) (dsl-entry form entry)) (or entries '())))
+
+(define (dsl-skills skills)
+  (let ((texts (filter-map dsl-value (or skills '()))))
+    (if (null? texts)
+      '()
+      (list (format #f "  (skills ~a)" (string-join texts " "))))))
+
+;; One `(language ...)' per language.  The name is a bare string when it is the
+;; same everywhere, and the three levels collapse to one when they agree.
+(define (dsl-language language)
   (let* ((code (car language))
          (profile (cdr language))
-         (name (assq-ref profile 'name))
          (proficiency (assq-ref profile 'proficiency))
-         (reading (assq-ref proficiency 'reading))
-         (speaking (assq-ref proficiency 'speaking))
-         (writing (assq-ref proficiency 'writing)))
-    (format #f "(~a . ((name . ~a)
-          (proficiency . ((reading . ~a)
-                          (speaking . ~a)
-                          (writing . ~a)))))"
-            code (render-translation name) reading speaking writing)))
+         (levels (list (assq-ref proficiency 'reading)
+                       (assq-ref proficiency 'speaking)
+                       (assq-ref proficiency 'writing))))
+    (format #f "  (language '~a ~a ~a)"
+            code
+            (dsl-name (assq-ref profile 'name))
+            (string-join (map number->string
+                              (if (apply = levels) (list (car levels)) levels))
+                         " "))))
 
-;; The labels shown inside the language table.  They are selected by the
-;; document locale, so the generated scale follows the languages chosen in the
-;; wizard rather than the language codes of the rows themselves.  The default
-;; table lives in `(iter-vitae defaults)' so the wizard, the themes and the
-;; documentation cannot drift apart.
-(define (render-language-proficiency locale)
-  (let ((scale (or (assq-ref language-proficiency locale)
-                 (assq-ref language-proficiency 'en))))
-    (format #f "(~a ~a)" locale (render-translations scale))))
+(define (dsl-languages languages)
+  (map dsl-language (or languages '())))
 
-(define (render-contact contact)
-  (let ((emails (or (assq-ref contact 'emails) ""))
-        (phone-numbers (or (assq-ref contact 'phone-numbers) ""))
-        (fields '()))
-    (unless (string-null? emails)
-      (set! fields (cons (format #f "(emails . ~s)" emails) fields)))
-    (unless (string-null? phone-numbers)
-      (set! fields (cons (format #f "(phone-numbers . ~s)" phone-numbers)
-                         fields)))
-    (if (null? fields)
-      ""
-      (format #f "(define personal-contact\n  `(~a))\n\n"
-              (string-join (reverse fields) "\n    ")))))
+;; A renamed heading, one form per key, the key quoted like every other
+;; symbol the DSL takes.
+(define (dsl-heading entry)
+  (let ((key (car entry))
+        (translation (cdr entry)))
+    (let ((text (dsl-translation translation)))
+      (and text (format #f "  (heading '~a ~a)" key text)))))
 
-(define (render-links links)
-  (let ((fields '()))
-    (for-each
-     (lambda (key)
-       (let ((value (or (assq-ref links key) "")))
-         (unless (string-null? value)
-           (set! fields (cons (format #f "(~a . ~s)" key value) fields)))))
-     '(blog code linked-in))
-    (if (null? fields)
-      ""
-      (format #f "(define personal-links\n  `(~a))\n\n"
-              (string-join (reverse fields) "\n    ")))))
+(define (dsl-headings titles)
+  (filter-map dsl-heading (or titles '())))
 
-(define (render-translations translations)
-  (string-join
-   (map (lambda (pair)
-          (format #f "(~a . ~s)" (car pair) (cdr pair)))
-        translations)
-   " "))
+;; The labels of the five-level scale, for the locales the CV is written in.
+;; The defaults cover English, Dutch and Spanish; a CV in another language
+;; simply has no scale to write down.
+(define (dsl-proficiency locale)
+  (let ((scale (assq-ref language-proficiency locale)))
+    (and (list? scale)
+      (format #f "  (proficiency '~a ~a)"
+              locale
+              (string-join (map (lambda (level)
+                                  (dsl-string (assq-ref scale level)))
+                                '(1 2 3 4 5))
+                           " ")))))
 
-(define (render-titles section-titles)
-  (format #f "(~a)"
-          (string-join
-           (map (lambda (entry)
-                  (format #f "(~a ~a)"
-                          (car entry)
-                          (render-translations (cdr entry))))
-                section-titles)
-           "\n   ")))
+(define (persona-fields persona locales)
+  "The `(field ...)' lines a persona file is written with."
+  (let* ((contact (or (persona-ref persona 'personal-contact) '()))
+         (links (or (persona-ref persona 'personal-links) '()))
+         (email (assq-ref contact 'emails))
+         (phone (assq-ref contact 'phone-numbers))
+         (link-fields
+          (filter-map (lambda (key)
+                        (let ((value (assq-ref links key)))
+                          (and value
+                            (not (string-null? value))
+                            (format #f "(~a ~s)" key value))))
+                      '(blog code linked-in))))
+    (append
+     (filter-map
+      identity
+      (list (dsl-field 'name (persona-ref persona 'display-name))
+            (dsl-field 'title (persona-ref persona 'job-title))
+            (dsl-field 'title-link (persona-ref persona 'job-title-link))
+            (and email
+              (not (string-null? email))
+              (format #f "  (email ~a)" (dsl-string email)))
+            (and phone
+              (not (string-null? phone))
+              (format #f "  (phone ~a)" (dsl-string phone)))
+            (and (pair? link-fields)
+              (format #f "  (links ~a)" (string-join link-fields " ")))))
+     (dsl-fields 'address (persona-ref persona 'address-lines))
+     (dsl-fields 'driver-licences (persona-ref persona 'driver-licenses))
+     (dsl-fields 'summary (persona-ref persona 'short-intro))
+     (dsl-skills (persona-ref persona 'skills))
+     (dsl-languages (persona-ref persona 'languages))
+     (dsl-entries 'job (persona-ref persona 'jobs))
+     (dsl-entries 'education (persona-ref persona 'education))
+     (dsl-fields 'interests (persona-ref persona 'interests-hobbies))
+     (dsl-headings (persona-ref persona 'titles))
+     (filter-map dsl-proficiency locales)
+     (list (format #f "  (theme '~a)"
+                   (persona-ref persona 'document-theme))))))
 
-(define (translation-empty? value)
-  (cond
-    ((not value) #t)
-    ((string? value) (string-null? value))
-    ((list? value) (every (lambda (pair) (string-null? (cdr pair))) value))
-    (else #f)))
-
-;; Render @var{persona} as a loadable @code{(iter-vitae persona)} module.  The
-;; optional @var{file} only appears in the comment that tells the user how to
-;; render the generated file.  @var{locales} controls the language labels in
-;; the generated proficiency table.
+;; Render @var{persona} as a loadable @code{(iter-vitae persona)} module, in the
+;; persona DSL: one form, so the file a wizard writes is the file the README
+;; documents.  The optional @var{file} only appears in the comment that says
+;; how to render the result.
 (define* (persona-source persona #:optional (file "my-cv.scm")
                          #:key (locales '(en)))
   (let* ((locales (if (null? locales) '(en) locales))
-         (port (open-output-string))
-         (display-name (persona-ref persona 'display-name))
-         (job-title (persona-ref persona 'job-title))
-         (job-title-link (persona-ref persona 'job-title-link))
-         (contact (or (persona-ref persona 'personal-contact) '()))
-         (links (or (persona-ref persona 'personal-links) '()))
-         (address-lines (or (persona-ref persona 'address-lines) '()))
-         (driver-licenses (or (persona-ref persona 'driver-licenses) '()))
-         (interests-hobbies (or (persona-ref persona 'interests-hobbies) '()))
-         (languages (or (persona-ref persona 'languages) '()))
-         (education (or (persona-ref persona 'education) '()))
-         (section-titles (or (persona-ref persona 'titles) '()))
-         (skills (or (persona-ref persona 'skills) '()))
-         (short-intro (or (persona-ref persona 'short-intro) '()))
-         (jobs (or (persona-ref persona 'jobs) '()))
-         (theme (persona-ref persona 'document-theme)))
-
-    (format port ";;; ~a — persona for Iter Vitae
+         (fields (persona-fields persona locales)))
+    (format #f ";;; ~a — persona for Iter Vitae
 ;;
-;; Generated by `iter-vitae --init`.  This is ordinary Guile Scheme: change
-;; any value, add fields from the README, or turn repeated entries into
-;; functions.  Re-render after every edit.
+;; Generated by `iter-vitae --init`.  This is ordinary Guile Scheme, written in
+;; the persona DSL: change any value, add a `job' or a `bullet' by writing
+;; another one, and re-render after every edit.
 ;;
 ;; Render it with:
 ;;   iter-vitae --locale ~a --file ~a --destination dist
 
 (define-module (iter-vitae persona)
-  #:declarative? #t)
+  #:declarative? #t
+  #:use-module (iter-vitae dsl))
 
-;; Optional profile picture: a path relative to this file, or an https:// URL.
-;; (define profile-picture ~s)
+;; Optional portrait: a path relative to this file, or an https:// URL.
+;; (picture \"portrait.jpg\")
 
-(define document-theme '~a)
-
-(define display-name
-  `~a)
-
-(define job-title
-  `~a)
-
+(define-persona
+~a)
 "
-            (translation-value display-name (car locales))
-            (locale-code (car locales)) file "portrait.jpg" theme
-            (render-translation display-name)
-            (render-translation job-title))
-
-    (unless (translation-empty? job-title-link)
-      (format port "(define job-title-link\n  `~a)\n\n"
-              (render-translation job-title-link)))
-    (unless (null? section-titles)
-      (format port "(define titles\n  `~a)\n\n"
-              (render-titles section-titles)))
-    (display (render-contact contact) port)
-    (display (render-links links) port)
-    (emit-translation-list port "address-lines" address-lines)
-    (emit-translation-list port "short-intro" short-intro)
-    (emit-translation-list port "skills" skills)
-    (emit-entries port "jobs" jobs render-job)
-    (emit-entries port "education" education render-job)
-    (unless (null? languages)
-      (format port "(define languages\n  `(~a))\n\n"
-              (string-join (map render-language languages) "\n   "))
-      (format port "(define language-proficiency\n  `(~a))\n\n"
-              (string-join (map render-language-proficiency locales)
-                           "\n   ")))
-    (emit-translation-list port "interests-hobbies" interests-hobbies)
-    (emit-translation-list port "driver-licenses" driver-licenses)
-    (get-output-string port)))
+            (translation-value (persona-ref persona 'display-name)
+                               (car locales))
+            (locale-code (car locales)) file
+            (string-join fields "\n"))))
 
 (define (count-label number singular plural)
   (format #f "~a ~a" number (if (= number 1) singular plural)))

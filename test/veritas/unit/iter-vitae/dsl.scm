@@ -171,6 +171,45 @@
                                                   (speaking . 5)
                                                   (writing . 5))))
           #:got (assq-ref settings 'languages))))
+    (test "a translated skill keeps its translation"
+      (let ((settings
+             (persona->settings
+              (persona-from-fields
+               (list (cons 'skills
+                           (list "Scala"
+                                 (translation (cons 'en "Python")
+                                              (cons 'nl "Python")))))))))
+        (assert-equal #:expect '(((all . "Scala"))
+                                 ((en . "Python") (nl . "Python")))
+          #:got (assq-ref settings 'skills))))
+    (test "a heading form renames a section"
+      (let ((settings
+             (persona->settings
+              (persona-from-fields
+               (list (cons 'heading
+                           (list 'education (cons 'en "Studies")))
+                     (cons 'heading
+                           (list 'language (cons 'nl "Talen"))))))))
+        (assert-equal #:expect '((education (en . "Studies"))
+                                 (language (nl . "Talen")))
+          #:got (assq-ref settings 'titles))))
+    (test "a proficiency form labels the scale"
+      (let ((settings
+             (persona->settings
+              (persona-from-fields
+               (list (cons 'proficiency
+                           (list 'en
+                                 "Basic"
+                                 "Working"
+                                 "Professional"
+                                 "Fluent"
+                                 "Native")))))))
+        (assert-equal #:expect '((en (1 . "Basic")
+                                     (2 . "Working")
+                                     (3 . "Professional")
+                                     (4 . "Fluent")
+                                     (5 . "Native")))
+          #:got (assq-ref settings 'language-proficiency))))
     (test "an unknown field is refused by name"
       (assert-raises
         (lambda ()

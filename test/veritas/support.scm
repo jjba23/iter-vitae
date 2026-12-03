@@ -242,5 +242,6 @@
        (time (en \"2020 => now\"))
        (bullet (en \"Built things\") (nl \"Bouwde dingen\")))
   (language 'en \"English\" 5)
+  (heading 'work-experience (en \"Career so far\"))
   (theme 'fatum))
 ")

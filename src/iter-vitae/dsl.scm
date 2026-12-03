@@ -122,8 +122,8 @@ both means the string wins where `all' is read first."
   (%make-persona display-name job-title job-title-link emails phone-numbers
                  personal-links address-lines driver-licenses
                  interests-hobbies short-intro skills languages titles jobs
-                 education profile-picture document-theme document-zoom
-                 language-proficiency-style)
+                 education language-proficiency profile-picture document-theme
+                 document-zoom language-proficiency-style)
   persona?
   (display-name persona-display-name set-persona-display-name!)
   (job-title persona-job-title set-persona-job-title!)
@@ -140,6 +140,8 @@ both means the string wins where `all' is read first."
   (titles persona-titles set-persona-titles!)
   (jobs persona-jobs set-persona-jobs!)
   (education persona-education set-persona-education!)
+  (language-proficiency persona-language-proficiency
+                        set-persona-language-proficiency!)
   (profile-picture persona-profile-picture set-persona-profile-picture!)
   (document-theme persona-document-theme set-persona-document-theme!)
   (document-zoom persona-document-zoom set-persona-document-zoom!)
@@ -172,8 +174,8 @@ both means the string wins where `all' is read first."
 ;; The fields inside a job, a degree and a link list.  A field is the pair the
 ;; parser reads, so `(job (name "Acme"))` is a job whose name field is
 ;; `(name . ("Acme"))`.
-(define (name value)
-  (cons 'name (list value)))
+(define (name . values)
+  (cons 'name values))
 
 (define (location . values)
   (cons 'location values))
@@ -187,14 +189,14 @@ both means the string wins where `all' is read first."
 (define (bullet . values)
   (cons 'bullet values))
 
-(define (blog value)
-  (cons 'blog (list value)))
+(define (blog . values)
+  (cons 'blog values))
 
-(define (code value)
-  (cons 'code (list value)))
+(define (code . values)
+  (cons 'code values))
 
-(define (linked-in value)
-  (cons 'linked-in (list value)))
+(define (linked-in . values)
+  (cons 'linked-in values))
 
 ;; A job and a degree take the same fields; `bullet' is one line of what it
 ;; involved, and repeating it makes the list.  In the persona form the head is
@@ -235,6 +237,12 @@ both means the string wins where `all' is read first."
     (else
       (error "A language takes one level, or reading, speaking and writing:"
              values))))
+
+(define (number-labels labels)
+  "A proficiency form's labels, numbered from one."
+  (map (lambda (label level) (cons level label))
+       labels
+       (iota (length labels) 1)))
 
 (define (make-language-record code language-name . level-values)
   "One language: its code, its name, and one level or three.
@@ -329,6 +337,7 @@ exactly as they do to a persona file that defined nothing."
          (cons 'titles (persona-titles persona))
          (cons 'jobs (map entry->alist (persona-jobs persona)))
          (cons 'education (map entry->alist (persona-education persona)))
+         (cons 'language-proficiency (persona-language-proficiency persona))
          (cons 'profile-picture (persona-profile-picture persona))
          (cons 'document-theme (persona-document-theme persona))
          (cons 'document-zoom (persona-document-zoom persona))
@@ -381,7 +390,11 @@ exactly as they do to a persona file that defined nothing."
        (set-persona-skills!
         persona
         (add-line! (persona-skills persona)
-                   (map (lambda (skill) `((all . ,skill))) values))))
+                   (map (lambda (skill)
+                          (if (string? skill)
+                            `((all . ,skill))
+                            skill))
+                        values))))
       ((language)
        (set-persona-languages!
         persona
@@ -398,6 +411,18 @@ exactly as they do to a persona file that defined nothing."
                    (list (entry-from-fields values)))))
       ((headings)
        (set-persona-titles! persona values))
+      ((heading)
+       (set-persona-titles!
+        persona
+        (append (persona-titles persona)
+                (list (cons (first values)
+                            (apply translation (cdr values)))))))
+      ((proficiency)
+       (set-persona-language-proficiency!
+        persona
+        (append (persona-language-proficiency persona)
+                (list (cons (first values)
+                            (number-labels (cdr values)))))))
       ((picture)
        (set-persona-profile-picture! persona (first values)))
       ((theme)
@@ -414,7 +439,7 @@ exactly as they do to a persona file that defined nothing."
   "Build a <persona> from the (NAME . VALUES) pairs of a define-persona form."
   (let loop ((remaining (splice-fields fields))
              (persona (%make-persona #f #f #f #f #f #f '() '() '() '() '() '() '()
-                                     '() '() #f #f #f #f)))
+                                     '() '() '() #f #f #f #f)))
     (if (null? remaining)
       persona
       (loop (cdr remaining) (persona-field! persona (car remaining))))))

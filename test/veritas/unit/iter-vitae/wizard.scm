@@ -86,20 +86,23 @@
                                   "module")
                  (expect-contains source "Ada Example" "name")
                  (expect-contains source "Software Engineer" "title")
-                 (expect-contains source "(define display-name"
-                                  "name field")
+                 (expect-contains source "(define-persona"
+                                  "one persona form")
                  (expect-contains source
-                                  "(en . \"Ada Example\")"
-                                  "translated name")
+                                  "#:use-module (iter-vitae dsl)"
+                                  "the DSL import")
+                 (expect-contains source "(name (en \"Ada Example\"))"
+                                  "name form")
                  (expect-not-contains source "(all ."
                                       "language-independent fallback")
-                 (expect-contains source
-                                  "(define document-theme 'ef-cyprus)"
+                 (expect-contains source "(theme 'ef-cyprus)"
                                   "default theme")
                  ;; Optional sections the user skipped stay out of the
                  ;; file instead of being written empty.
-                 (expect-not-contains source "personal-contact"
-                                      "skipped contact"))
+                 (expect-not-contains source "(email "
+                                      "skipped contact")
+                 (expect-not-contains source "(define "
+                                      "hand-written setting"))
                (let-values (((status _output)
                              (run-guile
                               "-c"
@@ -168,10 +171,10 @@
                              #:locales '(en nl))))
                (let ((source (read-file file)))
                  (expect-contains source
-                                  "(nl . \"Ada Voorbeeld\")"
+                                  "(nl \"Ada Voorbeeld\")"
                                   "translated name")
                  (expect-contains source
-                                  "(nl . \"Softwareontwikkelaar\")"
+                                  "(nl \"Softwareontwikkelaar\")"
                                   "translated title")
                  (expect-not-contains source "(all ."
                                       "language-independent fallback"))
@@ -225,13 +228,14 @@
                                                          (writing . 5)))))))
                     (document-theme . ats)))
                  (source (persona-source persona #:locales '(en nl))))
-            (expect-contains source "(nl . \"Bouwde\")"
+            (expect-contains source
+                             "(bullet (en \"Built\") (nl \"Bouwde\"))"
                              "translated bullet")
             (expect-contains source
-                             "(name . ((en . \"English\") (nl . \"Engels\")))"
+                             "(language 'en (translation (en \"English\") (nl \"Engels\")) 5)"
                              "translated language name")
             (expect-contains source
-                             "(nl (1 . \"Elementair\")"
+                             "(proficiency 'nl \"Elementair\""
                              "Dutch proficiency labels")
             (expect-not-contains source "(all ."
                                  "language-independent fallback")
@@ -325,31 +329,37 @@
                               (experience . ("Shipped things.")))))
                     (document-theme . ats)))
                  (source (persona-source persona)))
-            (expect-contains source "(define personal-contact"
-                             "contact")
-            (expect-contains source "(emails . \"ada@example.org\")"
+            (expect-contains source "(email \"ada@example.org\")"
                              "email")
-            (expect-not-contains source "phone-numbers" "empty phone")
-            (expect-contains source "(code . \"codeberg.org/ada\")"
+            (expect-not-contains source "(phone " "empty phone")
+            (expect-contains source
+                             "(links (code \"codeberg.org/ada\"))"
                              "code link")
-            (expect-not-contains source "blog ." "empty blog")
-            (expect-contains source "(define skills" "skills")
-            (expect-contains source "(define languages" "languages")
+            (expect-not-contains source "(blog " "empty blog")
+            (expect-contains source "(skills \"Scala\" \"PostgreSQL\")"
+                             "skills")
+            (expect-contains source "(language 'en \"English\" 5)"
+                             "language")
             (expect-contains source
-                             "(5 . \"Native or bilingual\")"
+                             "(proficiency 'en \"Elementary\""
                              "proficiency scale")
-            (expect-contains source "(define address-lines" "addresses")
-            (expect-contains source "(define driver-licenses" "driving")
-            (expect-contains source "(define interests-hobbies" "interests")
-            (expect-contains source "(define jobs" "jobs")
-            (expect-contains source "(define education" "education")
-            (expect-contains source "(define titles" "headings")
             (expect-contains source
-                             "(short-intro (en . \"Profile\"))"
+                             "(proficiency 'en \"Elementary\" \"Limited working\" \"Professional working\" \"Full professional\" \"Native or bilingual\")"
+                             "all five labels")
+            (expect-contains source "(address \"Main Street 1\")"
+                             "addresses")
+            (expect-contains source "(address \"Testville\")"
+                             "second address line")
+            (expect-contains source "(driver-licences \"B\")" "driving")
+            (expect-contains source "(interests \"Guitar\")" "interests")
+            (expect-contains source "(job (name \"Example B.V.\")" "jobs")
+            (expect-contains source
+                             "(education (name \"University of Example\")"
+                             "education")
+            (expect-contains source
+                             "(heading 'short-intro (en \"Profile\"))"
                              "custom heading")
-            (expect-contains source
-                             "(define document-theme 'ats)"
-                             "theme")))))))
+            (expect-contains source "(theme 'ats)" "theme")))))))
 
 (define (spec)
   (veritas-run wizard-suite))

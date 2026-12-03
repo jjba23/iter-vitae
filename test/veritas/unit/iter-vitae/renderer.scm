@@ -288,6 +288,8 @@ printf '%s\\n' '%PDF-1.4' '%% fake' > \"$output\"
                    (expect-contains english "Engineer" "job title")
                    (expect-contains english "Native or bilingual"
                                     "language level")
+                   (expect-contains english "Career so far"
+                                    "renamed heading")
                    (expect-true
                     (file-exists?
                      (in-vicinity (in-vicinity destination "nl")

@@ -271,6 +271,10 @@
            (setting
             (lambda (name)
               (or (assq-ref settings name)
+                ;; A DSL file imports the DSL's own procedures into its
+                ;; module, so a procedure is a name the DSL owns rather than a
+                ;; setting the file wrote; a persona that predates the DSL
+                ;; defines them all.
                 (let ((own (persona-variable name)))
                   (and (not (procedure? own)) own))
                 (default-setting name))))
