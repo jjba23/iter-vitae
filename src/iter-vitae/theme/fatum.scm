@@ -5,284 +5,547 @@
 
 (define-module (iter-vitae theme fatum)
   #:declarative? #t
-  #:use-module (ice-9 format)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-13)
-  #:use-module (iter-vitae theme fatum-faces)
   #:use-module (iter-vitae prelude)
   #:export (fatum-html-template fatum-main-body))
 
-;; Theme-specific refinements sit after the Olive stylesheet, so they can
-;; override utility defaults without editing the generated CSS asset.  The
-;; class names are stable hooks for print rules as well as for the screen.
+;;; Commentary:
+;;;
+;;; Fatum sets a CV as a warm, editorial card: one type scale, one hairline
+;;; weight, one accent, and nothing on the page that is not the persona's.
+;;;
+;;; The theme owns its stylesheet rather than assembling utility classes,
+;;; because a CV is a fixed document: there is one name, one role, one column
+;;; of entries.  Names, sizes and colours are tokens, so the screen rendering,
+;;; the dark rendering and the printed sheet are the same design, and a rule
+;;; that draws a line draws the same line everywhere.
+;;;
+;;; Everything the page needs is in the page: the only network references are
+;;; the three self-hosted faces, so a rendered CV reads the same offline and
+;;; tells no third party who opened it.
+;;;
+;;; Code:
+
+;;; One hairline weight (`--fatum-rule`), one accent, and a type scale that
+;;; prints: the tokens are what the light, dark and print renderings change,
+;;; never the rules that use them.  Contrast of the body copy against the sheet
+;;; is above 7:1 in both renderings.
 (define fatum-styles
   "\
-:root { color-scheme: light; }
-
-.fatum-page {
-  max-width: 64rem;
-  margin-left: auto;
-  margin-right: auto;
-  border-top: 4px solid #b08d3f;
-  overflow-wrap: anywhere;
+:root {
+  color-scheme: light dark;
+  --fatum-canvas: #f1eee8;
+  --fatum-surface: #fffefc;
+  --fatum-ink: #16181c;
+  --fatum-text: #33373e;
+  --fatum-muted: #5c6169;
+  --fatum-accent: #7a5a1f;
+  --fatum-rule: #e3ded2;
+  --fatum-chip: #f7f4ec;
+  --fatum-shadow: 0 1px 2px rgb(22 24 28 / 6%), 0 28px 56px -32px rgb(22 24 28 / 35%);
+  --fatum-measure: 66ch;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fatum-canvas: #0d0f13;
+    --fatum-surface: #15171c;
+    --fatum-ink: #f3f4f6;
+    --fatum-text: #ccd0d7;
+    --fatum-muted: #9aa1ac;
+    --fatum-accent: #dfbc74;
+    --fatum-rule: #2a2e36;
+    --fatum-chip: #1d2027;
+    --fatum-shadow: 0 1px 2px rgb(0 0 0 / 50%), 0 28px 56px -32px rgb(0 0 0 / 80%);
+  }
+}
+
+html {
+  background: var(--fatum-canvas);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 2.5rem 1.25rem;
+  background: var(--fatum-canvas);
+  color: var(--fatum-text);
+  font-family: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.97rem;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A measure of roughly 78 characters: long enough for a technical CV, short
+   enough that the eye does not lose the line when it comes back. */
+.fatum-page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.75rem 3rem 2.25rem;
+  background: var(--fatum-surface);
+  border-top: 3px solid var(--fatum-accent);
+  box-shadow: var(--fatum-shadow);
+  overflow-wrap: break-word;
+}
+
+/* ---- the header: who this is, and how to reach them ---- */
 
 .fatum-header {
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #e8e2d6;
-}
-
-.fatum-header h1 {
-  letter-spacing: -0.035em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--fatum-rule);
 }
 
 .fatum-identity {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
   min-width: 0;
+}
+
+.fatum-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.fatum-name {
+  margin: 0;
+  color: var(--fatum-ink);
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+}
+
+.fatum-role {
+  margin: 0;
+  color: var(--fatum-accent);
+  font-size: 0.98rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a.fatum-role:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.fatum-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  color: var(--fatum-muted);
+  font-size: 0.84rem;
+  text-align: right;
+}
+
+.fatum-contact a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.fatum-contact a:hover {
+  border-bottom-color: currentColor;
+}
+
+.fatum-address {
+  display: block;
 }
 
 .fatum-portrait {
   flex: 0 0 auto;
-  width: 6rem;
-  height: 6rem;
-  border: 3px solid #f4efe4;
+  width: 5.25rem;
+  height: 5.25rem;
   border-radius: 9999px;
-  box-shadow: 0 0 0 1px #d9d2c4;
   object-fit: cover;
+  box-shadow: 0 0 0 1px var(--fatum-rule), 0 0 0 5px var(--fatum-chip);
 }
 
-.fatum-role {
-  letter-spacing: 0.02em;
+/* ---- sections: one label, one hairline, the same geometry every time ---- */
+
+.fatum-section {
+  margin-top: 1.85rem;
+  break-inside: auto;
 }
 
 .fatum-section-title {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.8rem;
+  margin: 0 0 0.75rem;
+  color: var(--fatum-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  break-after: avoid;
 }
 
 .fatum-section-title::after {
   content: '';
   flex: 1 1 auto;
   height: 1px;
-  margin-left: 0.5rem;
-  background: #e8e2d6;
+  background: var(--fatum-rule);
 }
 
-.fatum-section-icon {
-  display: inline-grid;
-  flex: 0 0 1.65rem;
-  width: 1.65rem;
-  height: 1.65rem;
-  place-items: center;
-  border-radius: 9999px;
-  background: #f4efe4;
-  color: #8a6d35;
-  font-size: 0.95rem;
+.fatum-prose {
+  max-width: var(--fatum-measure);
 }
 
-.fatum-skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0.85rem 0 1.25rem;
-  padding: 0;
-  list-style: none;
+.fatum-prose p {
+  margin: 0 0 0.55rem;
 }
 
-.fatum-skill {
-  padding: 0.32rem 0.62rem;
-  border: 1px solid #ddd5c5;
-  border-radius: 9999px;
-  background: #fbf9f4;
-  color: #4b4437;
-  font-family: 'JuliaMono', ui-monospace, monospace;
-  font-size: 0.78rem;
-  line-height: 1.25;
-  white-space: nowrap;
+.fatum-prose p:last-child {
+  margin-bottom: 0;
 }
 
-.fatum-entry {
-  padding: 0.9rem 0 0.25rem;
-  break-inside: avoid;
+/* The Olive reset makes every element inherit its font, so the emphasis a
+   persona writes in its own text is spelled out here: the em element and the
+   documented italic class, a strong term in a bullet, and a code span in the
+   monospaced face the rest of the page reserves for skill tags. */
+.fatum-page em,
+.fatum-page .italic {
+  font-style: italic;
 }
 
-.fatum-entry + .fatum-entry {
-  border-top: 1px solid #f0ece4;
+.fatum-page strong {
+  color: var(--fatum-ink);
+  font-weight: 600;
 }
 
-.fatum-date {
-  color: #667085;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-}
-
-.fatum-table {
-  border-collapse: collapse;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.fatum-table thead {
-  border-bottom: 1px solid #d9d2c4;
-}
-
-.fatum-table tbody tr {
-  border-bottom: 1px solid #eee9df;
-}
-
-.fatum-table tbody tr:last-child {
-  border-bottom: 0;
-}
-
-.fatum-table th,
-.fatum-table td {
-  padding: 0.65rem 0.5rem;
-  color: #3f4652;
-}
-
-.fatum-table th:first-child,
-.fatum-table td:first-child {
-  padding-left: 0.75rem;
-  text-align: left;
-}
-
-.fatum-table th:last-child,
-.fatum-table td:last-child {
-  padding-right: 0.75rem;
-}
-
-.fatum-footer {
-  margin-top: 2.25rem;
-}
-
-.fatum-code,
 .fatum-page code {
   padding: 0.08em 0.3em;
   border-radius: 0.25rem;
-  background: #f4f1ea;
-  color: #3f4652;
+  background: var(--fatum-chip);
+  color: var(--fatum-text);
   font-family: 'JuliaMono', ui-monospace, monospace;
   font-size: 0.9em;
 }
 
-@media (max-width: 767px) {
+/* ---- entries ---- */
+
+.fatum-entry {
+  padding: 0.6rem 0;
+  break-inside: avoid;
+}
+
+.fatum-entry + .fatum-entry {
+  border-top: 1px solid var(--fatum-rule);
+}
+
+.fatum-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+}
+
+.fatum-position {
+  margin: 0;
+  color: var(--fatum-ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+}
+
+.fatum-employer {
+  font-weight: 500;
+}
+
+.fatum-date {
+  color: var(--fatum-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fatum-place {
+  margin: 0.1rem 0 0;
+  color: var(--fatum-muted);
+  font-size: 0.84rem;
+}
+
+.fatum-bullets {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fatum-bullets li {
+  position: relative;
+  margin-top: 0.28rem;
+  padding-left: 0.95rem;
+  line-height: 1.55;
+}
+
+.fatum-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.32rem;
+  height: 0.32rem;
+  border-radius: 9999px;
+  background: var(--fatum-accent);
+  opacity: 0.6;
+}
+
+/* ---- skills, licences, interests ---- */
+
+.fatum-skills,
+.fatum-plain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fatum-plain {
+  gap: 0.35rem 1.5rem;
+}
+
+.fatum-skill {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--fatum-rule);
+  border-radius: 9999px;
+  background: var(--fatum-chip);
+  color: var(--fatum-text);
+  font-family: 'JuliaMono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ---- the language table: hairlines only, no banding ---- */
+
+.fatum-table-wrap {
+  overflow-x: auto;
+}
+
+.fatum-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.fatum-table th {
+  padding: 0 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--fatum-rule);
+  color: var(--fatum-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fatum-table td {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--fatum-rule);
+}
+
+.fatum-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.fatum-table th:first-child,
+.fatum-table td:first-child {
+  padding-left: 0;
+}
+
+.fatum-table th:last-child,
+.fatum-table td:last-child {
+  padding-right: 0;
+}
+
+.fatum-table td:first-child {
+  color: var(--fatum-ink);
+  font-weight: 600;
+}
+
+/* ---- the footer: where else to find this person ---- */
+
+.fatum-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--fatum-rule);
+  color: var(--fatum-muted);
+  font-size: 0.82rem;
+}
+
+.fatum-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fatum-link,
+.fatum-credit a {
+  color: var(--fatum-accent);
+  text-decoration: none;
+}
+
+.fatum-link:hover,
+.fatum-credit a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Narrow screens reflow the header.  The query is scoped to `screen' so a
+   printed sheet keeps the two-column header and the right-aligned contact. */
+@media screen and (max-width: 47.99rem) {
+  body {
+    padding: 1.25rem 0.75rem;
+    font-size: 0.95rem;
+  }
+
   .fatum-page {
-    border-top-width: 3px;
+    padding: 1.75rem 1.35rem;
+    border-top-width: 2px;
+  }
+
+  .fatum-header {
+    flex-direction: column;
+    gap: 1.1rem;
   }
 
   .fatum-identity {
     align-items: flex-start;
   }
 
-  .fatum-portrait {
-    width: 4.5rem;
-    height: 4.5rem;
-  }
-}
-
-@media print {
-  @page { size: A4; margin: 12mm; }
-
-  html {
-    font-size: 13.5px;
-  }
-
-  html,
-  body {
-    background: #fff !important;
-  }
-
-  body {
-    display: block !important;
-    padding: 0 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-    font-size: 10pt;
-    line-height: 1.38;
-  }
-
-  .fatum-page {
-    width: auto !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border-top: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-
-  .fatum-header {
-    padding-bottom: 0.75rem;
-    break-inside: avoid;
-    break-after: avoid;
-  }
-
-  .fatum-identity {
-    gap: 0.9rem;
-  }
-
-  .fatum-section-title {
-    break-after: avoid;
-  }
-
-  .fatum-section-title::after {
-    background: #ddd;
-  }
-
-  .fatum-section-icon {
-    display: none !important;
-  }
-
-  .fatum-entry,
-  .fatum-skills,
-  .fatum-table,
-  .fatum-table tr,
-  .fatum-education {
-    break-inside: avoid;
-  }
-
-  .fatum-entry {
-    padding-top: 0.4rem;
-  }
-
-  .fatum-entry + .fatum-entry {
-    margin-top: 0.3rem;
-  }
-
-  .fatum-table {
-    margin: 0.45rem 0 0.6rem !important;
-    font-size: 8.5pt;
-  }
-
-  .fatum-page hr {
-    margin: 0.45rem 0 !important;
-  }
-
-  .fatum-table th,
-  .fatum-table td {
-    padding: 0.25rem 0.3rem;
+  .fatum-name {
+    font-size: 1.7rem;
   }
 
   .fatum-portrait {
     width: 4.25rem;
     height: 4.25rem;
-    border-color: #ccc;
+  }
+
+  .fatum-contact {
+    text-align: left;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  /* The tokens are re-pinned for paper rather than for a dark screen. */
+  :root {
+    --fatum-ink: #111214;
+    --fatum-text: #23252a;
+    --fatum-muted: #55585f;
+    --fatum-accent: #6b4f1b;
+    --fatum-rule: #d6d3cb;
+    --fatum-chip: #ffffff;
+  }
+
+  html {
+    background: #fff;
+    font-size: 10.5pt;
+  }
+
+  body {
+    padding: 0;
+    background: #fff;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .fatum-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border-top: 0;
     box-shadow: none;
   }
 
-  a {
-    color: inherit !important;
-    text-decoration: none !important;
+  .fatum-header {
+    padding-bottom: 0.6rem;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .fatum-name {
+    font-size: 1.85rem;
+  }
+
+  .fatum-portrait {
+    width: 3.6rem;
+    height: 3.6rem;
+    box-shadow: 0 0 0 1px #ccc;
+  }
+
+  .fatum-section {
+    margin-top: 1.1rem;
+  }
+
+  .fatum-section-title {
+    margin-bottom: 0.45rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+  }
+
+  .fatum-entry {
+    padding: 0.35rem 0;
+  }
+
+  .fatum-entry + .fatum-entry {
+    margin-top: 0.15rem;
+  }
+
+  .fatum-bullets li {
+    margin-top: 0.15rem;
+    line-height: 1.42;
+  }
+
+  .fatum-table {
+    font-size: 0.85rem;
+  }
+
+  .fatum-table th {
+    padding-bottom: 0.25rem;
+  }
+
+  .fatum-table td {
+    padding: 0.25rem 0.55rem;
   }
 
   .fatum-footer {
-    display: none !important;
+    display: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 
   p,
@@ -295,64 +558,54 @@
 
 (define* (fatum-html-template #:key title body locale persona resources)
   `("<!DOCTYPE html>" (html (@ (lang ,(locale-code locale)))
-                            (head (title ,title)
-                                  (link (@ (rel stylesheet)
-                                           (type text/css)
-                                           (href
-                                            "https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css")))
-                                  (style
-                                   ,(self-hosted-faces))
+                            (head (meta (@ (charset "UTF-8")))
+                                  (title ,title)
                                   (meta (@ (name "viewport")
                                            (content
                                             "width=device-width, initial-scale=1.0")))
-                                  (meta (@ (charset "UTF-8")))
+                                  (style
+                                   ,(self-hosted-faces))
                                   (style ,(asset-css "fatum.olive.min.css"
                                                      resources))
                                   (style ,fatum-styles))
-                            (body (@ (class ,(mk-class '(break-words flex
-                                                         md:justify-center
-                                                         md:bg-onyx-100/50
-                                                         md:py-12
-                                                         md:min-h-screen))))
-                                  (div (@ (class ,(mk-class '(fatum-page
-                                                              px-4 sm:px-8
-                                                              md:px-12
-                                                              py-4
-                                                              sm:py-8
-                                                              md:py-12
-                                                              font-sans
-                                                              w-full
-                                                              md:w-full
-                                                              md:min-h-96
-                                                              md:bg-white
-                                                              md:shadow-2xl
-                                                              md:rounded-md))))
+                            (body (div (@ (class "fatum-page"))
                                        ,@body
                                        ,(page-footer #:persona persona
                                                      #:locale locale))))))
 
+;;; One section is one label and the rules it draws, so every section shares
+;;; the same geometry and a printed section never starts without its heading.
+(define* (fatum-section #:key locale persona title-key body)
+  (let ((title (assq-ref-all-or-lang
+                (assq-ref (assq-ref persona 'titles) title-key)
+                locale)))
+    `((section (@ (class "fatum-section"))
+               (h2 (@ (class "fatum-section-title")) ,title)
+               ,@body))))
+
+(define (footer-link persona key label)
+  (let ((link (personal-link persona key)))
+    (and link
+         `(li (a (@ (class "fatum-link")
+                     (target "_blank")
+                     (rel "noopener noreferrer")
+                     (href ,(external-url link)))
+                 ,label)))))
+
 (define* (page-footer #:key locale persona)
   `((footer (@ (class "fatum-footer"))
-            (hr (@ (class ,hr-face)))
-            (div (@ (class ,(mk-class '(flex flex-row flex-wrap gap-2
-                                             justify-evenly))))
-                 ,(and (personal-link persona 'blog)
-                       (render-blog-link #:locale locale
-                                         #:persona persona))
-                 ,(and (personal-link persona 'code)
-                       (render-code-link #:locale locale
-                                         #:persona persona))
-                 ,(and (personal-link persona 'linked-in)
-                       (render-linked-in-link #:locale locale
-                                              #:persona persona)))
-            (div (@ (class ,(mk-class '(my-2 block text-center font-sans))))
-                 (div (@ (class ,(mk-class '(flex flex-row gap-3 flex-wrap
-                                                  justify-center))))
-                      (small (@ (class ,address-face))
-                             "Made with "
-                             (a (@ (class ,small-a-face)
-                                   (href "https://codeberg.org/jjba23/iter-vitae"))
-                                "Iter Vitae")))))))
+            (ul (@ (class "fatum-links"))
+                ,@(filter-map (lambda (entry)
+                                (footer-link persona
+                                             (car entry)
+                                             (cadr entry)))
+                              '((blog "Blog")
+                                (code "Code")
+                                (linked-in "LinkedIn"))))
+            (p (@ (class "fatum-credit"))
+               "Made with "
+               (a (@ (href "https://codeberg.org/jjba23/iter-vitae"))
+                  "Iter Vitae")))))
 
 (define* (render-profile-picture #:key locale persona)
   (let ((picture (persona-profile-picture persona)))
@@ -363,127 +616,47 @@
                          (assq-ref-all-or-lang (assq-ref persona
                                                           'display-name)
                                                locale)))
-                  (width "112")
-                  (height "112"))))))
+                  (width "96")
+                  (height "96"))))))
 
 (define* (render-display-name #:key locale persona)
-  `(h1 (@ (class ,display-name-face))
+  `(h1 (@ (class "fatum-name"))
        ,(assq-ref-all-or-lang (assq-ref persona
                                         'display-name) locale)))
 
 (define* (render-job-title #:key locale persona)
-  (let ((link (job-title-link persona locale)))
+  (let ((link (job-title-link persona locale))
+        (title (assq-ref-all-or-lang (assq-ref persona
+                                               'job-title) locale)))
     (if link
-        `(a (@ (class ,(string-append "fatum-role " h2-special-face))
+        `(a (@ (class "fatum-role")
                (href ,link))
-            ,(assq-ref-all-or-lang (assq-ref persona
-                                             'job-title) locale))
-        `(p (@ (class ,(string-append "fatum-role " h2-special-face)))
-             ,(assq-ref-all-or-lang (assq-ref persona
-                                              'job-title) locale)))))
+            ,title)
+        `(p (@ (class "fatum-role")) ,title))))
 
-(define* (render-email #:key locale persona)
-  (let ((email (personal-contact-value persona 'emails)))
-    (and email
-         `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-envelope text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (href ,(string-append "mailto:" email)))
-                   ,email))))))
-
-(define* (render-phone-number #:key locale persona)
-  (let ((phone (personal-contact-value persona 'phone-numbers)))
-    (and phone
-         `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-phone text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (href ,(tel-url phone)))
-                   (small (@ (class ,address-face)) ,phone)))))))
-
-(define* (render-blog-link #:key locale persona)
-  (let ((blog (personal-link persona 'blog)))
-    (and blog
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url blog)))
-                   ,blog))))))
-
-(define* (render-code-link #:key locale persona)
-  (let ((code (personal-link persona 'code)))
-    (and code
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-code text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url code)))
-                   ,code))))))
-
-(define* (render-linked-in-link #:key locale persona)
-  (let ((linked-in (personal-link persona 'linked-in)))
-    (and linked-in
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-link text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url linked-in)))
-                   ,linked-in))))))
-
-(define* (render-address-lines #:key locale persona)
-  `(small (@ (class ,(mk-class '(flex flex-col))))
-          ,(map (lambda (address-line)
-                  `(span (@ (class ,address-face))
-                         ,(assq-ref-all-or-lang address-line locale)))
-                (assq-ref persona
-                          'address-lines))))
-
-(define* (render-driver-licenses #:key locale persona)
-  `(p (@ (class ,p-face))
-      ,(map (lambda (driver-license)
-              `(span (@ (class ,(mk-class '(mr-4))))
-                     ,(assq-ref-all-or-lang driver-license locale)))
-            (assq-ref persona
-                      'driver-licenses))))
+(define* (render-contact #:key locale persona)
+  (let ((email (personal-contact-value persona 'emails))
+        (phone (personal-contact-value persona 'phone-numbers)))
+    `((div (@ (class "fatum-contact"))
+            ,@(if email
+                  `((a (@ (href ,(string-append "mailto:" email)))
+                       ,email))
+                  '())
+            ,@(if phone
+                  `((a (@ (href ,(tel-url phone))) ,phone))
+                  '())
+            ,@(map (lambda (address-line)
+                     `(span (@ (class "fatum-address"))
+                            ,(assq-ref-all-or-lang address-line locale)))
+                   (assq-ref persona
+                             'address-lines))))))
 
 (define* (render-short-intro #:key locale persona)
-  (map (lambda (intro-line)
-         `(p (@ (class ,p-face))
-             ,(assq-ref-all-or-lang intro-line locale)))
-       (assq-ref persona
-                 'short-intro)))
-
-(define* (render-interests-hobbies #:key locale persona)
-  (map (lambda (interest-hobby)
-         `(p (@ (class ,p-face))
-             ,(assq-ref-all-or-lang interest-hobby locale)))
-       (assq-ref persona
-                 'interests-hobbies)))
-
-;; One section heading keeps the icon, rule and title geometry consistent and
-;; avoids repeating a deeply nested SXML shape in every section.
-(define* (fatum-section-heading #:key locale persona title-key icon)
-  (let ((title (assq-ref-all-or-lang (assq-ref (assq-ref persona 'titles)
-                                                title-key)
-                                     locale)))
-    (if icon
-        `((div (@ (class ,(mk-class '(flex flex-row flex-wrap gap-3
-                                           items-center))))
-               (i (@ (class ,(mk-class (list 'fatum-section-icon
-                                             'ph icon)))
-                     (aria-hidden "true")) "")
-               (h4 (@ (class ,(string-append "fatum-section-title " h4-face)))
-                   ,title)))
-        `((h4 (@ (class ,(string-append "fatum-section-title " h4-face)))
-              ,title)))))
+  `((div (@ (class "fatum-prose"))
+         ,@(map (lambda (intro-line)
+                  `(p ,(assq-ref-all-or-lang intro-line locale)))
+                (assq-ref persona
+                          'short-intro)))))
 
 (define* (render-skills #:key locale persona)
   (let ((skills (filter-map
@@ -494,245 +667,167 @@
                  (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
         '()
-        `(,@(fatum-section-heading #:locale locale
-                                   #:persona persona
-                                   #:title-key 'skills
-                                   #:icon 'ph-wrench)
-          (ul (@ (class "fatum-skills"))
-              ,(map (lambda (skill)
-                      `(li (@ (class "fatum-skill")) ,skill))
-                    skills))))))
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'skills
+                       #:body `((ul (@ (class "fatum-skills"))
+                                    ,@(map (lambda (skill)
+                                             `(li (@ (class "fatum-skill"))
+                                                  ,skill))
+                                           skills)))))))
+
+;;; A job and a degree print the same way: what it was, where, when, and what
+;;; it involved.  One renderer means the two never drift apart.
+(define* (render-entry #:key locale entry)
+  (let ((place (string-trim-both
+                (assq-ref-all-or-lang (assq-ref entry 'location)
+                                      locale)))
+        (details (assq-ref entry
+                           'experience)))
+    `((div (@ (class "fatum-entry"))
+           (div (@ (class "fatum-entry-head"))
+                (h3 (@ (class "fatum-position"))
+                    ,(string-append
+                      (assq-ref-all-or-lang (assq-ref entry
+                                                       'position)
+                                            locale)
+                      ", ")
+                    (span (@ (class "fatum-employer"))
+                          ,(assq-ref-all-or-lang (assq-ref entry
+                                                            'name)
+                                                 locale)))
+                (span (@ (class "fatum-date"))
+                      ,(format-date-range
+                        (assq-ref-all-or-lang (assq-ref entry
+                                                         'time)
+                                              locale))))
+           ,@(if (string-null? place)
+                 '()
+                 `((p (@ (class "fatum-place")) ,place)))
+           ,@(if (null? details)
+                 '()
+                 `((ul (@ (class "fatum-bullets"))
+                       ,@(map (lambda (item)
+                                `(li ,(assq-ref-all-or-lang item
+                                                            locale)))
+                              details))))))))
 
 (define* (render-jobs #:key locale persona)
   (map (lambda (job)
-         `(div (@ (class ,(mk-class '(fatum-entry pt-3 pb-2 px-1))))
-               (div (@ (class ,(mk-class '(flex flex-row gap-4))))
-                    (div (@ (class ,(mk-class '(flex flex-col gap-2 flex-1
-                                                     min-w-0))))
-
-                         (div (@ (class ,(mk-class '(flex flex-row flex-wrap
-                                                          gap-2 items-center
-                                                          align-center))))
-                              (h5 (@ (class ,h5-strong-face))
-                                  ,(string-append
-                                    (assq-ref-all-or-lang (assq-ref job
-                                                                     'position)
-                                                           locale)
-                                    ", ")
-                                  (span (@ (class ,h5-face))
-                                        ,(assq-ref-all-or-lang (assq-ref job
-                                                                         'name)
-                                                               locale)))
-                              ,@(let ((location
-                                       (assq-ref-all-or-lang (assq-ref job
-                                                                       'location)
-                                                             locale)))
-                                  (if (string-null? location)
-                                      '()
-                                      `((em (@ (class ,h5-em-face))
-                                            ,(format #f "— ~a" location))))))
-                         (span (@ (class ,(mk-class '(fatum-date pl-2 text-sm
-                                                               md:text-md
-                                                               font-light))))
-                               ,(format-date-range
-                                 (assq-ref-all-or-lang (assq-ref job
-                                                                  'time)
-                                                       locale)))
-                         (div (@ (class ,(mk-class '(pl-2))))
-                              (ul ,(map (lambda (ip)
-                                          `(li (@ (class ,bullet-face)
-                                                  (style "list-style: circle"))
-                                               ,(assq-ref-all-or-lang ip
-                                                                      locale)))
-                                        (assq-ref job
-                                                  'experience))))))))
+         (render-entry #:locale locale
+                       #:entry job))
        (assq-ref persona
                  'jobs)))
 
 (define* (render-education #:key locale persona)
   (map (lambda (education)
-         `(div (@ (class ,(mk-class '(fatum-entry p-3))))
-               (div (@ (class ,(mk-class '(flex flex-row gap-4))))
-                    (div (@ (class ,(mk-class '(flex flex-col gap-2 flex-1
-                                                     min-w-0))))
-                         (div (@ (class ,(mk-class '(flex flex-row flex-wrap
-                                                          gap-2 items-center))))
-                              (h5 (@ (class ,h5-strong-face))
-                                  ,(string-append
-                                    (assq-ref-all-or-lang (assq-ref education
-                                                                     'position)
-                                                           locale)
-                                    ", ")
-                                  (span (@ (class ,h5-face))
-                                        ,(assq-ref-all-or-lang (assq-ref
-                                                               education
-                                                               'name)
-                                                              locale)))
-                              ,@(let ((location
-                                       (assq-ref-all-or-lang (assq-ref
-                                                              education
-                                                              'location)
-                                                             locale)))
-                                  (if (string-null? location)
-                                      '()
-                                      `((em (@ (class ,h5-em-face))
-                                            ,(format #f "— ~a" location))))))
-                         (span (@ (class ,(mk-class '(fatum-date pl-2 text-sm
-                                                               md:text-md
-                                                               font-light))))
-                               ,(format-date-range
-                                 (assq-ref-all-or-lang (assq-ref education
-                                                                  'time)
-                                                       locale)))
-                         (div (@ (class ,(mk-class '(pl-2))))
-                              (ul ,(map (lambda (ip)
-                                          `(li (@ (class ,bullet-face)
-                                                  (style "list-style: circle"))
-                                               ,(assq-ref-all-or-lang ip
-                                                                      locale)))
-                                        (assq-ref education
-                                                  'experience))))))))
+         (render-entry #:locale locale
+                       #:entry education))
        (assq-ref persona
                  'education)))
 
-(define* (language-proficiency->string #:key persona locale level)
-  (language-proficiency-label persona locale level))
-
 (define* (render-languages #:key locale persona)
-  `(div (@ (class ,(mk-class '(w-full overflow-x-auto))))
-        (table (@ (class ,(string-append "fatum-table " table-face)))
-               (thead (tr (@ (class ,top-row-face))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang
-                                (assq-ref (assq-ref persona 'titles)
-                                          'language-name)
-                                locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'reading)
-                                                     locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'speaking)
-                                                     locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'writing)
-                                                     locale))))
-               (tbody ,(map (lambda (l)
-                              `((tr (td (@ (class ,first-td-face))
-                                        ,(assq-ref-all-or-lang (assq-ref l
-                                                                         'name)
-                                                                locale))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'reading)))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'speaking)))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'writing))))))
-                            (assq-ref persona
-                                      'languages))))))
+  (let* ((titles (assq-ref persona 'titles))
+         (title (lambda (key)
+                  (assq-ref-all-or-lang (assq-ref titles key) locale)))
+         ;; One proficiency per column, read from the same scale the plain-text
+         ;; theme uses, so the two can never drift apart.
+         (level (lambda (language column)
+                  (language-proficiency-label
+                   persona
+                   locale
+                   (assq-ref (assq-ref language 'proficiency) column)))))
+    `((div (@ (class "fatum-table-wrap"))
+           (table (@ (class "fatum-table"))
+                  (thead (tr (th ,(title 'language-name))
+                             (th ,(title 'reading))
+                             (th ,(title 'speaking))
+                             (th ,(title 'writing))))
+                  (tbody
+                   ,@(map (lambda (language)
+                            `(tr (td ,(assq-ref-all-or-lang
+                                       (assq-ref language 'name)
+                                       locale))
+                                 (td ,(level language 'reading))
+                                 (td ,(level language 'speaking))
+                                 (td ,(level language 'writing))))
+                          (assq-ref persona
+                                    'languages))))))))
+
+(define* (render-driver-licenses #:key locale persona)
+  `((ul (@ (class "fatum-plain"))
+        ,@(map (lambda (driver-license)
+                 `(li ,(assq-ref-all-or-lang driver-license locale)))
+               (assq-ref persona
+                         'driver-licenses)))))
+
+(define* (render-interests-hobbies #:key locale persona)
+  `((div (@ (class "fatum-prose"))
+         ,@(map (lambda (interest-hobby)
+                  `(p ,(assq-ref-all-or-lang interest-hobby locale)))
+                (assq-ref persona
+                          'interests-hobbies)))))
 
 (define* (fatum-main-body #:key locale persona)
-  `((div (@ (class ,(mk-class '(fatum-header flex flex-col md:flex-row
-                                          md:flex-wrap gap-6 justify-between))))
-         (div (@ (class "fatum-identity"))
-              ,(render-profile-picture #:locale locale
-                                       #:persona persona)
-              (div (@ (class ,(mk-class '(flex flex-col gap-3 align-left
-                                               items-start))))
-                   ,(render-display-name #:locale locale
-                                         #:persona persona)
-                   ,(render-job-title #:locale locale
-                                      #:persona persona)))
-         (div (@ (class ,(mk-class '(my-3 sm:my-1 flex flex-col justify-start))))
-              ,(render-email #:locale locale
-                             #:persona persona)
-              ,(render-phone-number #:locale locale
-                                    #:persona persona)
-              ,(render-address-lines #:locale locale
-                                     #:persona persona)))
+  `((header (@ (class "fatum-header"))
+            (div (@ (class "fatum-identity"))
+                 ,(render-profile-picture #:locale locale
+                                          #:persona persona)
+                 (div (@ (class "fatum-who"))
+                      ,(render-display-name #:locale locale
+                                            #:persona persona)
+                      ,(render-job-title #:locale locale
+                                         #:persona persona)))
+            ,@(render-contact #:locale locale
+                              #:persona persona))
 
     ,@(if (null? (or (assq-ref persona 'short-intro) '()))
           '()
-          `((div (@ (class ,(mk-class '(mt-8))))
-                 ,@(fatum-section-heading #:locale locale
-                                          #:persona persona
-                                          #:title-key 'short-intro
-                                          #:icon 'ph-user))
-            ,@(render-short-intro #:locale locale
-                                  #:persona persona)))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'short-intro
+                         #:body (render-short-intro #:locale locale
+                                                    #:persona persona)))
 
     ,@(render-skills #:locale locale
                      #:persona persona)
 
     ,@(if (null? (or (assq-ref persona 'jobs) '()))
           '()
-          `(,@(fatum-section-heading #:locale locale
-                                     #:persona persona
-                                     #:title-key 'work-experience
-                                     #:icon 'ph-briefcase)
-            ,@(render-jobs #:locale locale
-                           #:persona persona)))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'work-experience
+                         #:body (render-jobs #:locale locale
+                                             #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'education) '()))
           '()
-          `((div (@ (class "fatum-education"))
-                 (hr (@ (class ,hr-face)))
-                 ,@(fatum-section-heading #:locale locale
-                                          #:persona persona
-                                          #:title-key 'education
-                                          #:icon 'ph-student)
-                 ,@(render-education #:locale locale
-                                     #:persona persona))))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'education
+                         #:body (render-education #:locale locale
+                                                  #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'languages) '()))
           '()
-          `((hr (@ (class ,hr-face)))
-            ,@(fatum-section-heading #:locale locale
-                                     #:persona persona
-                                     #:title-key 'language
-                                     #:icon 'ph-translate)
-            ,(render-languages #:persona persona
-                               #:locale locale)))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'language
+                         #:body (render-languages #:locale locale
+                                                  #:persona persona)))
 
-    ,@(if (nil? (assq-ref persona 'driver-licenses))
+    ,@(if (null? (or (assq-ref persona 'driver-licenses) '()))
           '()
-          `((hr (@ (class ,hr-face)))
-            ,@(fatum-section-heading #:locale locale
-                                     #:persona persona
-                                     #:title-key 'driver-license
-                                     #:icon 'ph-car)
-            ,(render-driver-licenses #:locale locale
-                                     #:persona persona)))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'driver-license
+                         #:body (render-driver-licenses #:locale locale
+                                                        #:persona persona)))
 
-    ,@(if (nil? (assq-ref persona 'interests-hobbies))
+    ,@(if (null? (or (assq-ref persona 'interests-hobbies) '()))
           '()
-          `((hr (@ (class ,hr-face)))
-            ,@(fatum-section-heading #:locale locale
-                                     #:persona persona
-                                     #:title-key 'interests-hobbies
-                                     #:icon 'ph-person-simple-ski)
-            ,(render-interests-hobbies #:locale locale
-                                       #:persona persona)))))
+          (fatum-section #:locale locale
+                         #:persona persona
+                         #:title-key 'interests-hobbies
+                         #:body (render-interests-hobbies #:locale locale
+                                                          #:persona persona)))))

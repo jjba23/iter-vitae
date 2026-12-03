@@ -542,20 +542,26 @@
                        (expect-contains html "English" "first language")
                        (expect-contains html "Dutch" "second language")))
                    '(ef-cyprus fatum lapis fundamental ats)))))
-         (test "face variables expand into utility classes"
+         (test "face variables expand into class names instead of leaking"
                (assert-no-error
                 (lambda ()
                   (for-each
                    (lambda (theme)
                      (let ((html (page rich-persona theme)))
-                       (expect-not-contains html "h2-special-face"
-                                            "literal face name")
-                       (expect-not-contains html "table-face"
-                                            "literal table face name")
-                       (expect-contains html "bg-stone-300"
-                                        "table background")
-                       (expect-contains html "shadow-md"
-                                        "table shadow")))
+                       (for-each (lambda (face)
+                                   (expect-not-contains
+                                    html
+                                    (symbol->string face)
+                                    "literal face name"))
+                                 '(h2-special-face h2-link-special-face
+                                   table-face th-face td-face
+                                   first-td-face top-row-face
+                                   bullet-face p-face address-face
+                                   small-a-face a-face display-name-face
+                                   h5-face h5-strong-face h5-em-face
+                                   hr-face))
+                       (expect-contains html "class=\""
+                                        "class attribute")))
                    '(ef-cyprus fatum lapis))))
          (test "visual themes render an optional profile picture"
                (assert-no-error

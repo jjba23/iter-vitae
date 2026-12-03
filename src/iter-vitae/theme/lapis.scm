@@ -323,7 +323,7 @@
                                   (style ,(asset-css "fatum.olive.min.css"
                                                      resources))
                                   (style ,lapis-styles))
-                            (body (@ (class ,(mk-class '(break-words flex
+                            (body (@ (class ,(mk-class '(wrap-break-word flex
                                                          md:justify-center
                                                          md:bg-stone-500
                                                          md:py-12
@@ -339,7 +339,7 @@
                                                               md:w-full
                                                               md:min-h-96
                                                               md:bg-white
-                                                              md:shadow-2xl
+                                                              shadow-2xl
                                                               md:rounded-md))))
                                        ,@body
                                        ,(page-footer #:persona persona
@@ -420,7 +420,7 @@
   (let ((blog (personal-link persona 'blog)))
     (and blog
          `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 xl)))
+                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 text-xl)))
                       (aria-hidden "true")) "")
                 (a (@ (class ,small-a-face)
                       (target "_blank")
@@ -525,8 +525,7 @@
                                                      min-w-0))))
 
                          (div (@ (class ,(mk-class '(flex flex-row flex-wrap
-                                                          gap-2 items-center
-                                                          align-center))))
+                                                          gap-2 items-center))))
                               (h5 (@ (class ,h5-strong-face))
                                   ,(string-append
                                     (assq-ref-all-or-lang (assq-ref job
@@ -674,7 +673,7 @@
          (div (@ (class "lapis-identity"))
               ,(render-profile-picture #:locale locale
                                        #:persona persona)
-              (div (@ (class ,(mk-class '(flex flex-col gap-3 align-left
+              (div (@ (class ,(mk-class '(flex flex-col gap-3
                                                items-start))))
                    ,(render-display-name #:locale locale
                                          #:persona persona)

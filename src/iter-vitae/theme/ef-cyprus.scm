@@ -25,6 +25,13 @@
   overflow-wrap: anywhere;
 }
 
+/* `hr` carries only its width as a utility class: the compiled Olive build
+   ships no colored `border-t-*` utilities, so the hairline colour is set
+   here. */
+.ef-page hr {
+  border-top-color: #dde7d5;
+}
+
 .ef-header {
   padding-bottom: 1.5rem;
   border-bottom: 1px solid #dde7d5;
@@ -289,7 +296,7 @@
                                   (style ,(asset-css "iter-vitae.olive.min.css"
                                                      resources))
                                   (style ,ef-cyprus-styles))
-                            (body (@ (class ,(mk-class '(break-words flex
+                            (body (@ (class ,(mk-class '(wrap-break-word flex
                                                          md:justify-center))))
                                   (div (@ (class ,(mk-class '(ef-page w-full
                                                                    min-w-0
@@ -378,7 +385,7 @@
   (let ((blog (personal-link persona 'blog)))
     (and blog
          `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 xl)))
+                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 text-xl)))
                       (aria-hidden "true")) "")
                 (a (@ (class ,small-a-face)
                       (target "_blank")
@@ -485,8 +492,7 @@
                                                      min-w-0))))
 
                          (div (@ (class ,(mk-class '(flex flex-row flex-wrap
-                                                          gap-2 items-center
-                                                          align-center))))
+                                                          gap-2 items-center))))
                               (h5 (@ (class ,h5-strong-face))
                                   ,(string-append
                                     (assq-ref-all-or-lang (assq-ref job
@@ -634,7 +640,7 @@
          (div (@ (class "ef-identity"))
               ,(render-profile-picture #:locale locale
                                        #:persona persona)
-              (div (@ (class ,(mk-class '(flex flex-col gap-3 align-left
+              (div (@ (class ,(mk-class '(flex flex-col gap-3
                                                items-start))))
                    ,(render-display-name #:locale locale
                                          #:persona persona)

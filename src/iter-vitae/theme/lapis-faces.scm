@@ -139,7 +139,7 @@
                    font-light
                    text-4xl
                    md:text-5xl
-                   lg:text-6xl
+                   lg:text-5xl
                    text-onyx-700)))
 
 (define p-face

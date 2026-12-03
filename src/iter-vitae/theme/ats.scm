@@ -315,7 +315,7 @@ li {
                             (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
         '()
-        `((p (@ (class "skills")) ,(string-join skills ", "))))))
+        `((p ,(string-join skills ", "))))))
 
 (define* (render-bullets #:key locale experience)
   (filter-map (lambda (item)

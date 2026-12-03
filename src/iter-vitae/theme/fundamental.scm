@@ -82,7 +82,12 @@
   "width: 88px; height: 88px; flex: 0 0 auto; border: 2px solid #d9e2ec; border-radius: 50%; object-fit: cover;")
 
 (define fundamental-print-styles
-  "@media print {
+  "/* The inline HTML a persona may carry (see `Inline HTML' in the README) is
+   emphasis; this page has no utility sheet, so the class example the README
+   documents is defined here. */
+.italic { font-style: italic; }
+
+@media print {
   @page { size: A4; margin: 12mm; }
 
   html {

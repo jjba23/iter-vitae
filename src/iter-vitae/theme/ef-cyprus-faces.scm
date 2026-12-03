@@ -24,7 +24,7 @@
                     display-name-face))
 
 (define hr-face
-  (mk-class '(my-2 md:my-4 border-t-2 border-t-onyx-200)))
+  (mk-class '(my-2 md:my-4 border-t-2)))
 
 (define bullet-face
   (mk-class '(ml-2 md:ml-4
@@ -133,7 +133,7 @@
 (define display-name-face
   (mk-class '(my-3 text-4xl
                    md:text-5xl
-                   lg:text-6xl
+                   lg:text-5xl
                    font-serif
                    text-onyx-300
                    font-light)))
