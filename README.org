@@ -1234,7 +1234,8 @@ maak
 | ~maak dev~              | Hot-reload: re-render the CV whenever a Scheme file changes.    |
 | ~maak dev-run~          | Render the example persona from the sources.                    |
 | ~maak repl~             | Start a development REPL.                                       |
-| ~maak fmt~              | Format the sources with ~guix style~.                           |
+| ~maak fmt~              | Format the sources with ~sift~, in place.                        |
+| ~maak lint~             | Check the formatting and lint the sources with ~sift ci~.        |
 | ~maak docs~             | Generate the API documentation.                                 |
 | ~maak diagrams~         | Render the mermaid sources under ~resources/diagrams~ to SVG.    |
 | ~maak deploy~           | Render, publish and deploy the site.                            |
@@ -1296,6 +1297,26 @@ Useful Veritas environment variables while iterating:
 - ~VERITAS_ONLY_TEST="spaces"~ runs matching test cases only.
 - ~VERITAS_ONLY_FAILED=true~ reruns the cases that failed last time.
 - ~VERITAS_SEED=<seed>~ replays the order printed by a shuffled run.
+
+** Formatting and linting
+:PROPERTIES:
+:CUSTOM_ID: formatting-and-linting
+:END:
+
+The sources are formatted and checked with [[https://codeberg.org/jjba23/sift][sift]], which ~manifest.scm~ pins
+alongside Veritas: the version that formats a file is the version that checks
+it, so a release cannot disagree with its own gate.
+
+#+begin_src shell
+maak fmt    # reformat every Scheme file in place
+maak lint   # check the formatting and report what sift finds
+#+end_src
+
+Both tasks run inside the pinned shell, for the same reason the test suite
+does. The rules live in ~sift.yaml~ at the repository root: a warning or an
+error fails the gate, an informational suggestion does not, and the few rules
+the tree cannot satisfy are turned off there with the reason written down next
+to them. ~maak lint~ runs in CI before the tests, so a patch arrives formatted.
 
 ** Documentation
 :PROPERTIES:
@@ -1388,9 +1409,9 @@ Ways to help, in no particular order:
   it; the frame counter follows the array.
 - *Package it* for your distribution, or keep an existing recipe honest.
 - *Send a patch.* Fork the repository, branch from ~trunk~, keep one logical
-  change per commit, run ~maak test~ and ~maak fmt~ before sending, and add a
-  test when you change behaviour. Metadata and packaging live next to the code,
-  so update ~NEWS.org~ and the relevant recipe in the same patch.
+  change per commit, run ~maak lint~, ~maak test~ and ~maak fmt~ before sending,
+  and add a test when you change behaviour. Metadata and packaging live next to
+  the code, so update ~NEWS.org~ and the relevant recipe in the same patch.
 
 Find the backlog and Kanban boards for iter-vitae here:
 https://lucidplan.jointhefreeworld.org/tickets/iter-vitae

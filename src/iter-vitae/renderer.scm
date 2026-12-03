@@ -47,46 +47,46 @@
 ;; `all' fallback.
 (define (translation-locales alist)
   (if (list? alist)
-      (filter-map (lambda (entry)
-                    (and (pair? entry)
-                         (symbol? (car entry))
-                         (not (eq? (car entry) 'all))
-                         (car entry)))
-                  alist)
-      '()))
+    (filter-map (lambda (entry)
+                  (and (pair? entry)
+                    (symbol? (car entry))
+                    (not (eq? (car entry) 'all))
+                    (car entry)))
+                alist)
+    '()))
 
 ;; Collect locales from a list of translation-alists (bullets, address lines,
 ;; paragraphs, skills, ...).
 (define (translation-list-locales values)
   (if (list? values)
-      (append-map translation-locales values)
-      '()))
+    (append-map translation-locales values)
+    '()))
 
 ;; A job or education entry has several translated fields plus a translated
 ;; bullet list.
 (define (entry-locales entry)
   (if (list? entry)
-      (append (translation-locales (assq-ref entry 'name))
-              (translation-locales (assq-ref entry 'location))
-              (translation-locales (assq-ref entry 'position))
-              (translation-locales (assq-ref entry 'time))
-              (translation-list-locales (assq-ref entry 'experience)))
-      '()))
+    (append (translation-locales (assq-ref entry 'name))
+            (translation-locales (assq-ref entry 'location))
+            (translation-locales (assq-ref entry 'position))
+            (translation-locales (assq-ref entry 'time))
+            (translation-list-locales (assq-ref entry 'experience)))
+    '()))
 
 ;; Each language row is (code . ((name . translation-alist) ...)).
 (define (language-locales languages)
   (if (list? languages)
-      (append-map
-       (lambda (entry)
-         (let ((profile (and (pair? entry) (cdr entry))))
-           (translation-locales (and profile (assq-ref profile 'name)))))
-       languages)
-      '()))
+    (append-map
+     (lambda (entry)
+       (let ((profile (and (pair? entry) (cdr entry))))
+         (translation-locales (and profile (assq-ref profile 'name)))))
+     languages)
+    '()))
 
 ;; The locales a persona actually uses.  The default titles contain en/nl/es
 ;; headings for fallback, so they are deliberately not counted as content.
 (define* (persona-locales persona #:key (fallback 'en))
-  (let* ((keys
+  (let* ((collected
           (append
            (translation-locales (assq-ref persona 'display-name))
            (translation-locales (assq-ref persona 'job-title))
@@ -99,19 +99,19 @@
            (append-map entry-locales (or (assq-ref persona 'jobs) '()))
            (append-map entry-locales (or (assq-ref persona 'education) '()))
            (language-locales (assq-ref persona 'languages))))
-         (keys (sort (delete-duplicates keys eq?)
+         (keys (sort (delete-duplicates collected eq?)
                      (lambda (left right)
                        (string<? (locale-code left) (locale-code right))))))
     (if (null? keys)
-        (list fallback)
-        keys)))
+      (list fallback)
+      keys)))
 
 ;; A locale code is also a directory name.  Reject anything that could escape
 ;; the destination instead of trusting a symbol from a persona file.
 (define (locale-directory locale)
   (let ((code (locale-code locale)))
     (unless (and (not (string=? code "all"))
-                 (string-match "^[A-Za-z][A-Za-z0-9-]*$" code))
+              (string-match "^[A-Za-z][A-Za-z0-9-]*$" code))
       (error "Invalid locale for --all-locales:" code))
     code))
 
@@ -180,7 +180,7 @@
                 #:destination destination
                 #:resources resources))
     (else
-     (error "Unknown output format:" format))))
+      (error "Unknown output format:" format))))
 
 (define* (output-directory destination theme locale all-themes? all-locales?)
   "Return the directory for one theme/locale pair."
@@ -212,8 +212,8 @@
                             ((member output-format '("text" "txt")) 'text)
                             ((string=? output-format "pdf") 'pdf)
                             (else
-                             (error "Unknown output format; expected 'html, 'text or 'pdf:"
-                                    format)))))
+                              (error "Unknown output format; expected 'html, 'text or 'pdf:"
+                                     format)))))
     ;; Validate before touching the destination, so a typo cannot delete an
     ;; existing resume and then fail.
     (when zoom
@@ -266,7 +266,7 @@
                       ;; can be tried before it is written into the file.
                       (document-zoom unquote
                                      (or zoom
-                                         (get-setting 'document-zoom)))
+                                       (get-setting 'document-zoom)))
                       (education unquote
                                  (get-setting 'education))
                       (titles unquote
@@ -279,18 +279,18 @@
                             (get-setting 'jobs))
                       (profile-picture unquote
                                        (and (not (eq? document-format 'text))
-                                            (resolve-profile-picture
-                                             (get-setting 'profile-picture)
-                                             (dirname (canonicalize-path file)))))
+                                         (resolve-profile-picture
+                                          (get-setting 'profile-picture)
+                                          (dirname (canonicalize-path file)))))
                       (document-theme unquote
                                       (get-setting 'document-theme))))
            (themes (if all-themes?
-                       document-themes
-                       (list (normalize-theme
-                              (assq-ref persona 'document-theme)))))
+                     document-themes
+                     (list (normalize-theme
+                            (assq-ref persona 'document-theme)))))
            (locales (if all-locales?
-                        (persona-locales persona #:fallback (or locale 'en))
-                        (list locale)))
+                      (persona-locales persona #:fallback (or locale 'en))
+                      (list locale)))
            (targets (append-map
                      (lambda (theme)
                        (map (lambda (current-locale)

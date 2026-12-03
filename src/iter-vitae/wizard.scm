@@ -30,13 +30,13 @@
 
 (define (styling?)
   (and (not (getenv "NO_COLOR"))
-       (not (equal? (getenv "TERM") "dumb"))
-       (isatty? (current-output-port))))
+    (not (equal? (getenv "TERM") "dumb"))
+    (isatty? (current-output-port))))
 
 (define (paint code text)
   (if (styling?)
-      (string-append "\033[" code "m" text "\033[0m")
-      text))
+    (string-append "\033[" code "m" text "\033[0m")
+    text))
 
 (define (bold text) (paint "1" text))
 (define (cyan text) (paint "36" text))
@@ -70,17 +70,17 @@
     (let ((line (read-line (current-input-port))))
       (when (eof-object? line)
         (throw 'wizard-cancelled 'eof))
-      (let ((line (string-trim-both line)))
+      (let ((trimmed (string-trim-both line)))
         (cond
-          ((string-null? line)
+          ((string-null? trimmed)
            (cond
              ((and default (not (string-null? default))) default)
              (required?
-              (format #t "  ~a\n"
-                      (yellow "⚠ This one is required — please type an answer."))
-              (loop))
+               (format #t "  ~a\n"
+                       (yellow "⚠ This one is required — please type an answer."))
+               (loop))
              (else "")))
-          (else line))))))
+          (else trimmed))))))
 
 (define* (ask-yes-no question #:key (default #f))
   (let loop ()
@@ -90,8 +90,8 @@
         ((member answer '("y" "yes")) #t)
         ((member answer '("n" "no")) #f)
         (else
-         (hint "Please type y (yes) or n (no).")
-         (loop))))))
+          (hint "Please type y (yes) or n (no).")
+          (loop))))))
 
 ;; Collect one item per line until the user enters an empty line.  Used for
 ;; bullet points, summary paragraphs and free-form lists.
@@ -102,19 +102,19 @@
     (let ((line (ask (format #f "  ~a" number)
                      #:note "(Enter to finish)")))
       (if (string-null? line)
-          (reverse items)
-          (loop (+ number 1) (cons line items))))))
+        (reverse items)
+        (loop (+ number 1) (cons line items))))))
 
 (define (split-commas value)
   (if (string-null? value)
-      '()
-      (remove string-null?
-              (map string-trim-both
-                   (string-split
-                    (string-map (lambda (c)
-                                  (if (char=? c #\;) #\, c))
-                                value)
-                    #\,)))))
+    '()
+    (remove string-null?
+            (map string-trim-both
+                 (string-split
+                  (string-map (lambda (c)
+                                (if (char=? c #\;) #\, c))
+                              value)
+                  #\,)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Languages and translated answers
@@ -122,23 +122,23 @@
 
 (define (locale-code? code)
   (and (not (string-null? code))
-       (not (string=? code "all"))
-       (char-alphabetic? (string-ref code 0))
-       (every (lambda (char)
-                (or (char-alphabetic? char)
-                    (char-numeric? char)
-                    (char=? char #\-)))
-              (string->list code))))
+    (not (string=? code "all"))
+    (char-alphabetic? (string-ref code 0))
+    (every (lambda (char)
+             (or (char-alphabetic? char)
+               (char-numeric? char)
+               (char=? char #\-)))
+           (string->list code))))
 
 ;; Turn "en, nl, es" into ("en" "nl" "es"), or #f for an empty or invalid
 ;; choice.  The first language is the one used for the questions.
 (define (parse-locales value)
   (and (string? value)
-       (let* ((codes (map string-downcase (split-commas value)))
-              (codes (delete-duplicates codes string=?)))
-         (and (not (null? codes))
-              (every locale-code? codes)
-              codes))))
+    (let* ((codes (map string-downcase (split-commas value)))
+           (unique (delete-duplicates codes string=?)))
+      (and (not (null? unique))
+        (every locale-code? unique)
+        unique))))
 
 (define (locale-name locale)
   (case locale
@@ -163,13 +163,13 @@
     (let* ((answer (ask "Languages" #:default (locale-code default)))
            (codes (parse-locales answer)))
       (if codes
-          (let ((locales (map string->symbol codes)))
-            (format #t "   ~a ~a\n"
-                    (grey "Selected:") (bold (locales-label locales)))
-            locales)
-          (begin
-            (hint "⚠ Use codes such as en, nl or pt-BR, separated by commas.")
-            (loop))))))
+        (let ((locales (map string->symbol codes)))
+          (format #t "   ~a ~a\n"
+                  (grey "Selected:") (bold (locales-label locales)))
+          locales)
+        (begin
+          (hint "⚠ Use codes such as en, nl or pt-BR, separated by commas.")
+          (loop))))))
 
 ;; Ask the same question once per locale.  The first answer is the source text;
 ;; for the others, pressing Enter reuses it.  The result is an alist such as
@@ -206,18 +206,18 @@
   (let* ((primary (car locales))
          (items (ask-lines label)))
     (if (null? items)
-        '()
-        (transpose-items
-         locales
-         (cons (cons primary items)
-               (map (lambda (locale)
-                      (cons locale
-                            (map (lambda (item number)
-                                   (ask (format #f "  ~a in ~a"
-                                                number (locale-name locale))
-                                        #:default item))
-                                 items (iota (length items) 1))))
-                    (cdr locales)))))))
+      '()
+      (transpose-items
+       locales
+       (cons (cons primary items)
+             (map (lambda (locale)
+                    (cons locale
+                          (map (lambda (item number)
+                                 (ask (format #f "  ~a in ~a"
+                                              number (locale-name locale))
+                                      #:default item))
+                               items (iota (length items) 1))))
+                  (cdr locales)))))))
 
 ;; Skills are entered as one comma-separated answer in the first language, then
 ;; translated skill by skill.
@@ -226,18 +226,18 @@
   (let* ((primary (car locales))
          (items (split-commas (ask label))))
     (if (null? items)
-        '()
-        (transpose-items
-         locales
-         (cons (cons primary items)
-               (map (lambda (locale)
-                      (cons locale
-                            (map (lambda (item number)
-                                   (ask (format #f "  ~a in ~a"
-                                                number (locale-name locale))
-                                        #:default item))
-                                 items (iota (length items) 1))))
-                    (cdr locales)))))))
+      '()
+      (transpose-items
+       locales
+       (cons (cons primary items)
+             (map (lambda (locale)
+                    (cons locale
+                          (map (lambda (item number)
+                                 (ask (format #f "  ~a in ~a"
+                                              number (locale-name locale))
+                                      #:default item))
+                               items (iota (length items) 1))))
+                  (cdr locales)))))))
 
 (define (ask-theme)
   (section "🎨" "Choose a look")
@@ -261,8 +261,8 @@
         ((member answer '("4" "lapis")) 'lapis)
         ((member answer '("5" "ats")) 'ats)
         (else
-         (hint "⚠ Please choose 1, 2, 3, 4 or 5.")
-         (loop))))))
+          (hint "⚠ Please choose 1, 2, 3, 4 or 5.")
+          (loop))))))
 
 ;; The standard five-level CV scale, with a few friendly aliases.  Names are
 ;; easier to remember than bare numbers, so both are accepted.
@@ -285,22 +285,22 @@
   (let* ((value (string-downcase (string-trim-both answer)))
          (number (string->number value)))
     (or (and (exact-integer? number) (<= 1 number 5) number)
-        (let ((choice
-               (find (lambda (entry)
-                       (or (string=? value (cadr entry))
-                           (member value (caddr entry))))
-                     proficiency-choices)))
-          (and choice (car choice))))))
+      (let ((choice
+             (find (lambda (entry)
+                     (or (string=? value (cadr entry))
+                       (member value (caddr entry))))
+                   proficiency-choices)))
+        (and choice (car choice))))))
 
 (define (ask-level label default)
   (let loop ()
     (let* ((answer (ask label #:default (number->string default)))
            (level (level-from-answer answer)))
       (if level
-          level
-          (begin
-            (hint "⚠ Choose 1–5, or a name such as \"native\" or \"full\".")
-            (loop))))))
+        level
+        (begin
+          (hint "⚠ Choose 1–5, or a name such as \"native\" or \"full\".")
+          (loop))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Collecting one persona
@@ -308,7 +308,7 @@
 
 (define* (ask-job #:key (locales '(en)))
   `((name . ,(ask-translated "Company" #:locales locales #:required? #t
-                            #:help "The employer or organisation."))
+                             #:help "The employer or organisation."))
     (position . ,(ask-translated "Job title" #:locales locales #:required? #t
                                  #:help "Your role there, e.g. Back-end Developer."))
     (time . ,(ask-translated "Period" #:locales locales
@@ -321,7 +321,7 @@
 
 (define* (ask-education #:key (locales '(en)))
   `((name . ,(ask-translated "Institution" #:locales locales #:required? #t
-                            #:help "School, university or course provider."))
+                             #:help "School, university or course provider."))
     (position . ,(ask-translated "Degree or course" #:locales locales
                                  #:required? #t))
     (time . ,(ask-translated "Period" #:locales locales
@@ -337,10 +337,10 @@
                  (ask "Language code" #:required? #t
                       #:help "A short tag such as en, nl or es."))))
       (if (locale-code? code)
-          code
-          (begin
-            (hint "⚠ Use letters, numbers or hyphens, e.g. en, nl or pt-BR.")
-            (loop))))))
+        code
+        (begin
+          (hint "⚠ Use letters, numbers or hyphens, e.g. en, nl or pt-BR.")
+          (loop))))))
 
 (define* (ask-language #:key (locales '(en)))
   (let ((code (ask-language-code))
@@ -360,29 +360,29 @@
   (let loop ((entries '()) (number 1))
     (if (ask-yes-no (if (null? entries) first-question next-question)
                     #:default (null? entries))
-        (begin
-          (format #t "\n~a\n"
-                  (bold (format #f "  ~a ~a" entry-label number)))
-          (loop (cons (ask-one) entries) (+ number 1)))
-        (reverse entries))))
+      (begin
+        (format #t "\n~a\n"
+                (bold (format #f "  ~a ~a" entry-label number)))
+        (loop (cons (ask-one) entries) (+ number 1)))
+      (reverse entries))))
 
 ;; Section headings are an advanced, optional feature: the defaults are good,
 ;; but a wizard that claims to cover the persona should not hide them.  Only
 ;; the headings the user renames are stored; the rest keep their translations.
 (define heading-keys
   '(short-intro work-experience education skills language reading speaking
-    writing interests-hobbies driver-license my-links professional-summary
-    additional-information))
+                writing interests-hobbies driver-license my-links professional-summary
+                additional-information))
 
 (define* (heading-label key #:optional (locale 'en) (fallback 'en))
   (let ((label (assq-ref-all-or-lang (assq-ref titles key) locale)))
     (if (string-null? label)
-        (let ((fallback-label (assq-ref-all-or-lang (assq-ref titles key)
-                                                    fallback)))
-          (if (string-null? fallback-label)
-              (symbol->string key)
-              fallback-label))
-        label)))
+      (let ((fallback-label (assq-ref-all-or-lang (assq-ref titles key)
+                                                  fallback)))
+        (if (string-null? fallback-label)
+          (symbol->string key)
+          fallback-label))
+      label)))
 
 (define* (ask-heading-overrides-for-locale #:key (locale 'en) (primary 'en))
   (format #t "\n~a\n"
@@ -397,32 +397,32 @@
   (let loop ((overrides '()))
     (let ((answer (ask "Number to rename")))
       (if (string-null? answer)
-          (reverse overrides)
-          (let ((number (string->number answer)))
-            (if (and (exact-integer? number)
-                     (<= 1 number (length heading-keys)))
-                (let* ((key (list-ref heading-keys (- number 1)))
-                       (label (heading-label key locale primary))
-                       (new-heading
-                        (ask (format #f "New text for ~a" label)
-                             #:required? #t)))
-                  (format #t "  ~a Renamed ~a to \"~a\".\n"
-                          (green "✔") label new-heading)
-                  (loop (acons key new-heading overrides)))
-                (begin
-                  (hint "⚠ Please type a number from the list, or press Enter to finish.")
-                  (loop overrides))))))))
+        (reverse overrides)
+        (let ((number (string->number answer)))
+          (if (and (exact-integer? number)
+                (<= 1 number (length heading-keys)))
+            (let* ((key (list-ref heading-keys (- number 1)))
+                   (label (heading-label key locale primary))
+                   (new-heading
+                    (ask (format #f "New text for ~a" label)
+                         #:required? #t)))
+              (format #t "  ~a Renamed ~a to \"~a\".\n"
+                      (green "✔") label new-heading)
+              (loop (acons key new-heading overrides)))
+            (begin
+              (hint "⚠ Please type a number from the list, or press Enter to finish.")
+              (loop overrides))))))))
 
 (define* (ask-heading-overrides #:key (locales '(en)))
-  (if (not (ask-yes-no "Customize section headings?" #:default #f))
-      '()
-      (let ((overrides
-             (map (lambda (locale)
-                    (cons locale
-                          (ask-heading-overrides-for-locale
-                           #:locale locale #:primary (car locales))))
-                  locales)))
-        (filter (lambda (entry) (pair? (cdr entry))) overrides))))
+  (if (ask-yes-no "Customize section headings?" #:default #f)
+    (let ((overrides
+           (map (lambda (locale)
+                  (cons locale
+                        (ask-heading-overrides-for-locale
+                         #:locale locale #:primary (car locales))))
+                locales)))
+      (filter (lambda (entry) (pair? (cdr entry))) overrides))
+    '()))
 
 ;; Build a full `titles' alist from the defaults, replacing the headings that
 ;; were renamed in each locale.  Other translations survive untouched.
@@ -430,20 +430,20 @@
   (map (lambda (entry)
          (let* ((key (car entry))
                 (translations (cdr entry))
-                (translations
+                (updated
                  (fold (lambda (locale-overrides translations)
                          (let ((replacement (assq-ref (cdr locale-overrides)
                                                       key)))
                            (if replacement
-                               (cons (cons (car locale-overrides) replacement)
-                                     (remove (lambda (pair)
-                                               (eq? (car pair)
-                                                    (car locale-overrides)))
-                                             translations))
-                               translations)))
+                             (cons (cons (car locale-overrides) replacement)
+                                   (remove (lambda (pair)
+                                             (eq? (car pair)
+                                                  (car locale-overrides)))
+                                           translations))
+                             translations)))
                        translations
                        overrides)))
-           (cons key translations)))
+           (cons key updated)))
        titles))
 
 (define* (collect-persona #:key (locales '(en)))
@@ -524,8 +524,8 @@
                    (hint "Most people can leave these as they are.")
                    (let ((overrides (ask-heading-overrides #:locales locales)))
                      (if (null? overrides)
-                         '()
-                         (titles-with-overrides overrides))))))
+                       '()
+                       (titles-with-overrides overrides))))))
 
     `((display-name . ,display-name)
       (job-title . ,job-title)
@@ -564,12 +564,12 @@
     ((or (not value) (null? value))
      "()")
     (else
-     (format #f "(~a)"
-             (string-join
-              (map (lambda (pair)
-                     (format #f "(~a . ~s)" (car pair) (cdr pair)))
-                   value)
-              " ")))))
+      (format #f "(~a)"
+              (string-join
+               (map (lambda (pair)
+                      (format #f "(~a . ~s)" (car pair) (cdr pair)))
+                    value)
+               " ")))))
 
 ;; A list of translated values, as Iter Vitae expects for address lines,
 ;; paragraphs, skills and bullet points.  Each item can be a legacy string or
@@ -579,11 +579,11 @@
           (string-join (map render-translation (or values '())) " ")))
 
 (define (emit-translation-list port field values)
-  (let ((values (or values '())))
-    (unless (null? values)
+  (let ((given (or values '())))
+    (unless (null? given)
       (format port "(define ~a\n  `~a)\n\n"
               field
-              (translation-list values)))))
+              (translation-list given)))))
 
 (define (render-job job)
   (format #f "((name . ~a)
@@ -596,15 +596,15 @@
           (render-translation (assq-ref job 'position))
           (render-translation (assq-ref job 'time))
           (if (null? (assq-ref job 'experience))
-              "()"
-              (translation-list (assq-ref job 'experience)))))
+            "()"
+            (translation-list (assq-ref job 'experience)))))
 
 (define (emit-entries port field entries render)
-  (let ((entries (or entries '())))
-    (unless (null? entries)
+  (let ((given (or entries '())))
+    (unless (null? given)
       (format port "(define ~a\n  `(~a))\n\n"
               field
-              (string-join (map render entries) "\n   ")))))
+              (string-join (map render given) "\n   ")))))
 
 (define (render-language language)
   (let* ((code (car language))
@@ -626,9 +626,9 @@
 ;; table lives in `(iter-vitae defaults)' so the wizard, the themes and the
 ;; documentation cannot drift apart.
 (define (render-language-proficiency locale)
-  (let ((labels (or (assq-ref language-proficiency locale)
-                    (assq-ref language-proficiency 'en))))
-    (format #f "(~a ~a)" locale (render-translations labels))))
+  (let ((scale (or (assq-ref language-proficiency locale)
+                 (assq-ref language-proficiency 'en))))
+    (format #f "(~a ~a)" locale (render-translations scale))))
 
 (define (render-contact contact)
   (let ((emails (or (assq-ref contact 'emails) ""))
@@ -640,9 +640,9 @@
       (set! fields (cons (format #f "(phone-numbers . ~s)" phone-numbers)
                          fields)))
     (if (null? fields)
-        ""
-        (format #f "(define personal-contact\n  `(~a))\n\n"
-                (string-join (reverse fields) "\n    ")))))
+      ""
+      (format #f "(define personal-contact\n  `(~a))\n\n"
+              (string-join (reverse fields) "\n    ")))))
 
 (define (render-links links)
   (let ((fields '()))
@@ -653,9 +653,9 @@
            (set! fields (cons (format #f "(~a . ~s)" key value) fields)))))
      '(blog code linked-in))
     (if (null? fields)
-        ""
-        (format #f "(define personal-links\n  `(~a))\n\n"
-                (string-join (reverse fields) "\n    ")))))
+      ""
+      (format #f "(define personal-links\n  `(~a))\n\n"
+              (string-join (reverse fields) "\n    ")))))
 
 (define (render-translations translations)
   (string-join
@@ -689,21 +689,21 @@
                          #:key (locales '(en)))
   (let* ((locales (if (null? locales) '(en) locales))
          (port (open-output-string))
-        (display-name (persona-ref persona 'display-name))
-        (job-title (persona-ref persona 'job-title))
-        (job-title-link (persona-ref persona 'job-title-link))
-        (contact (or (persona-ref persona 'personal-contact) '()))
-        (links (or (persona-ref persona 'personal-links) '()))
-        (address-lines (or (persona-ref persona 'address-lines) '()))
-        (driver-licenses (or (persona-ref persona 'driver-licenses) '()))
-        (interests-hobbies (or (persona-ref persona 'interests-hobbies) '()))
-        (languages (or (persona-ref persona 'languages) '()))
-        (education (or (persona-ref persona 'education) '()))
-        (section-titles (or (persona-ref persona 'titles) '()))
-        (skills (or (persona-ref persona 'skills) '()))
-        (short-intro (or (persona-ref persona 'short-intro) '()))
-        (jobs (or (persona-ref persona 'jobs) '()))
-        (theme (persona-ref persona 'document-theme)))
+         (display-name (persona-ref persona 'display-name))
+         (job-title (persona-ref persona 'job-title))
+         (job-title-link (persona-ref persona 'job-title-link))
+         (contact (or (persona-ref persona 'personal-contact) '()))
+         (links (or (persona-ref persona 'personal-links) '()))
+         (address-lines (or (persona-ref persona 'address-lines) '()))
+         (driver-licenses (or (persona-ref persona 'driver-licenses) '()))
+         (interests-hobbies (or (persona-ref persona 'interests-hobbies) '()))
+         (languages (or (persona-ref persona 'languages) '()))
+         (education (or (persona-ref persona 'education) '()))
+         (section-titles (or (persona-ref persona 'titles) '()))
+         (skills (or (persona-ref persona 'skills) '()))
+         (short-intro (or (persona-ref persona 'short-intro) '()))
+         (jobs (or (persona-ref persona 'jobs) '()))
+         (theme (persona-ref persona 'document-theme)))
 
     (format port ";;; ~a — persona for Iter Vitae
 ;;
@@ -807,7 +807,7 @@
     ((string? locales)
      (let ((codes (parse-locales locales)))
        (or (and codes (map string->symbol codes))
-           (error "Invalid --locales value; expected codes such as en,nl"))))
+         (error "Invalid --locales value; expected codes such as en,nl"))))
     ((list? locales)
      (let* ((value (string-join
                     (map (lambda (locale)
@@ -816,7 +816,7 @@
                     ","))
             (codes (parse-locales value)))
        (or (and codes (map string->symbol codes))
-           (error "Invalid --locales value; expected codes such as en,nl"))))
+         (error "Invalid --locales value; expected codes such as en,nl"))))
     (else (error "Invalid --locales value" locales))))
 
 ;; Ask the questions, show a summary, then write the persona.  An existing file
@@ -833,37 +833,37 @@
          (locales (resolve-locales locales #:default locale)))
     (when provided? (show-locales locales))
     (catch 'wizard-cancelled
-      (lambda ()
-        (let ((persona (collect-persona #:locales locales)))
-          (print-summary persona file locales)
-          (if (ask-yes-no (format #f "Write this CV to ~a?" file) #:default #t)
-              (if (and (file-exists? file)
+           (lambda ()
+             (let ((persona (collect-persona #:locales locales)))
+               (print-summary persona file locales)
+               (if (ask-yes-no (format #f "Write this CV to ~a?" file) #:default #t)
+                 (if (and (file-exists? file)
                        (not (ask-yes-no
                              (format #f "~a already exists. Replace it?" file)
                              #:default #f)))
-                  (begin
-                    (format #t "~a\n" (yellow "Left the existing file untouched."))
-                    #f)
-                  (begin
-                    (make-directories (dirname file))
-                    (call-with-output-file file
-                      (lambda (port)
-                        (display (persona-source persona file
-                                                 #:locales locales)
-                                 port)))
-                    (format #t "\n~a ~a\n"
-                            (green "✔")
-                            (bold (format #f "Saved your CV to ~a" file)))
-                    (hint (format #f "Render it with: iter-vitae --locale ~a --file ~a --destination dist"
-                                  (locale-code (car locales)) file))
-                    (when (> (length locales) 1)
-                      (hint (format #f "Render every translation at once with: iter-vitae --all-locales --file ~a --destination dist"
-                                    file)))
-                    file))
-              (begin
-                (format #t "~a\n" (yellow "Cancelled — nothing was written."))
-                #f))))
-      (lambda args
-        (display "\n")
-        (format #t "~a\n" (yellow "Cancelled — nothing was written."))
-        #f))))
+                   (begin
+                     (format #t "~a\n" (yellow "Left the existing file untouched."))
+                     #f)
+                   (begin
+                     (make-directories (dirname file))
+                     (call-with-output-file file
+                                            (lambda (port)
+                                              (display (persona-source persona file
+                                                                       #:locales locales)
+                                                       port)))
+                     (format #t "\n~a ~a\n"
+                             (green "✔")
+                             (bold (format #f "Saved your CV to ~a" file)))
+                     (hint (format #f "Render it with: iter-vitae --locale ~a --file ~a --destination dist"
+                                   (locale-code (car locales)) file))
+                     (when (> (length locales) 1)
+                       (hint (format #f "Render every translation at once with: iter-vitae --all-locales --file ~a --destination dist"
+                                     file)))
+                     file))
+                 (begin
+                   (format #t "~a\n" (yellow "Cancelled — nothing was written."))
+                   #f))))
+           (lambda args
+             (display "\n")
+             (format #t "~a\n" (yellow "Cancelled — nothing was written."))
+             #f))))

@@ -37,7 +37,7 @@
 
 (define (read-sheet path)
   (call-with-input-file path
-    get-string-all))
+                        get-string-all))
 
 (define (defines-class? sheet class)
   "True when SHEET selects on CLASS, in a rule or in a state of one."
@@ -49,8 +49,8 @@
          #f)
         ((let ((after (+ at 1 (string-length class))))
            (or (>= after (string-length sheet))
-               (memv (string-ref sheet after)
-                     '(#\{ #\: #\, #\space #\newline #\tab #\> #\~))))
+             (memv (string-ref sheet after)
+                   '(#\{ #\: #\, #\space #\newline #\tab #\> #\~))))
          #t)
         (else (loop (+ at 1)))))))
 
@@ -60,21 +60,21 @@
 
 (define stylesheet-suite
   (suite "The stylesheets the themes embed"
-         (test "every sheet is the pruned one"
-               (for-each (lambda (path)
-                           (let ((sheet (read-sheet path)))
-                             (assert-true (< (string-length sheet) 200000)
-                                          #:name (format #f "~a is kilobytes, not megabytes"
-                                                         path))
-                             (assert-true (> (string-length sheet) 1000)
-                                          #:name (format #f "~a is a stylesheet" path))))
-                         stylesheets))
-         (test "a sheet answers for the classes a theme asks for"
-               (let ((sheet (read-sheet (car stylesheets))))
-                 (assert-true (defines-class? sheet "flex")
-                              #:name "the layout a CV is built with")
-                 (assert-true (> (length scanned) 100)
-                              #:name "the themes name a few hundred classes")))))
+    (test "every sheet is the pruned one"
+      (for-each (lambda (path)
+                  (let ((sheet (read-sheet path)))
+                    (assert-true (< (string-length sheet) 200000)
+                      #:name (format #f "~a is kilobytes, not megabytes"
+                                     path))
+                    (assert-true (> (string-length sheet) 1000)
+                      #:name (format #f "~a is a stylesheet" path))))
+                stylesheets))
+    (test "a sheet answers for the classes a theme asks for"
+      (let ((sheet (read-sheet (car stylesheets))))
+        (assert-true (defines-class? sheet "flex")
+          #:name "the layout a CV is built with")
+        (assert-true (> (length scanned) 100)
+          #:name "the themes name a few hundred classes")))))
 
 ;;; ---------------------------------------------------------------------------
 ;;; Every class a page carries is a rule the page paints
@@ -95,7 +95,7 @@
 ;; defining it.
 (define (external-class? class)
   (or (string=? class "ph")
-      (string-prefix? "ph-" class)))
+    (string-prefix? "ph-" class)))
 
 (define (style-blocks html)
   "Return two values: the CSS every `style' block of HTML holds, and the page
@@ -105,18 +105,18 @@ without those blocks."
      (css "")
      (markup ""))
     (let ((open (string-contains rest "<style")))
-      (if (not open)
-          (values css (string-append markup rest))
-          (let ((after-open (string-contains rest ">" open)))
-            (let ((close (and after-open
-                              (string-contains rest "</style>" after-open))))
-              (if (not close)
-                  (values css (string-append markup rest))
-                  (loop (substring rest
-                                   (+ close 8))
-                        (string-append css
-                                       (substring rest (+ after-open 1) close))
-                        (string-append markup (substring rest 0 open))))))))))
+      (if open
+        (let ((after-open (string-contains rest ">" open)))
+          (let ((close (and after-open
+                         (string-contains rest "</style>" after-open))))
+            (if close
+              (loop (substring rest
+                               (+ close 8))
+                    (string-append css
+                                   (substring rest (+ after-open 1) close))
+                    (string-append markup (substring rest 0 open)))
+              (values css (string-append markup rest)))))
+        (values css (string-append markup rest))))))
 
 (define (class-names markup)
   "The class tokens the elements of MARKUP carry, in order and once each."
@@ -125,12 +125,12 @@ without those blocks."
       ((from 0)
        (names '()))
       (let ((match (regexp-exec attribute markup from)))
-        (if (not match)
-            (delete-duplicates (reverse names))
-            (loop (match:end match 0)
-                  (append (reverse (string-split (match:substring match 1)
-                                                 #\space))
-                          names)))))))
+        (if match
+          (loop (match:end match 0)
+                (append (reverse (string-split (match:substring match 1)
+                                               #\space))
+                        names))
+          (delete-duplicates (reverse names)))))))
 
 ;; A utility class is a selector with its `:' and `/' escaped, so
 ;; `md:shadow-2xl' is written `.md\:shadow-2xl' in the sheet.
@@ -138,8 +138,8 @@ without those blocks."
   (list->string
    (append-map (lambda (character)
                  (if (memv character '(#\: #\/))
-                     (list #\\ character)
-                     (list character)))
+                   (list #\\ character)
+                   (list character)))
                (string->list class))))
 
 (define (paints? css class)
@@ -153,33 +153,33 @@ without those blocks."
            #f)
           ((let ((after (+ at 1 (string-length name))))
              (or (>= after (string-length css))
-                 (memv (string-ref css after)
-                       '(#\{ #\: #\, #\space #\> #\~ #\.))))
+               (memv (string-ref css after)
+                     '(#\{ #\: #\, #\space #\> #\~ #\.))))
            #t)
           (else (loop (+ at 1))))))))
 
 (define paint-suite
   (suite "the classes a page carries are painted"
-         (test "no theme names a class its stylesheet does not define"
-               (for-each (lambda (theme)
-                           (let ((html (iter-vitae-curriculum-page
-                                        #:locale 'en
-                                        #:resources "resources"
-                                        #:persona (with-theme rich-persona
-                                                             theme))))
-                             (call-with-values (lambda ()
-                                                 (style-blocks html))
-                                               (lambda (css markup)
-                                                 (for-each
-                                                  (lambda (class)
-                                                    (assert-true
-                                                     (or (external-class? class)
-                                                         (paints? css class))
-                                                     #:name (format #f "~a names ~a, which its stylesheet defines"
-                                                                    theme
-                                                                    class)))
-                                                  (class-names markup))))))
-                         rendered-themes))))
+    (test "no theme names a class its stylesheet does not define"
+      (for-each (lambda (theme)
+                  (let ((html (iter-vitae-curriculum-page
+                               #:locale 'en
+                               #:resources "resources"
+                               #:persona (with-theme rich-persona
+                                                     theme))))
+                    (call-with-values (lambda ()
+                                        (style-blocks html))
+                      (lambda (css markup)
+                        (for-each
+                         (lambda (class)
+                           (assert-true
+                             (or (external-class? class)
+                               (paints? css class))
+                             #:name (format #f "~a names ~a, which its stylesheet defines"
+                                            theme
+                                            class)))
+                         (class-names markup))))))
+                rendered-themes))))
 
 (define (spec)
   (veritas-run stylesheet-suite paint-suite))

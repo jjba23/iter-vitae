@@ -19,10 +19,10 @@
 (define (element-body node)
   (let ((rest (cdr node)))
     (if (and (pair? rest)
-             (pair? (car rest))
-             (eq? (caar rest) '@))
-        (cdr rest)
-        rest)))
+          (pair? (car rest))
+          (eq? (caar rest) '@))
+      (cdr rest)
+      rest)))
 
 ;; Flatten inline markup (`a', `strong', and so on) to its visible text.
 ;; Attributes such as href are deliberately ignored: a text resume should
@@ -32,8 +32,8 @@
     ((string? node) node)
     ((pair? node)
      (if (symbol? (car node))
-         (inline-text (element-body node))
-         (string-concatenate (map inline-text node))))
+       (inline-text (element-body node))
+       (string-concatenate (map inline-text node))))
     (else "")))
 
 ;; Turn a block of the ATS body into lines.  Headings get surrounding blank
@@ -43,18 +43,18 @@
     ((string? node) (list node))
     ((pair? node)
      (if (symbol? (car node))
-         (let ((tag (car node))
-               (body (element-body node)))
-           (case tag
-             ((h1) (list (inline-text body)))
-             ((h2) (list "" (string-upcase (inline-text body)) ""))
-             ((h3) (list "" (inline-text body)))
-             ((p) (list (inline-text body)))
-             ((ul) (append-map node-lines body))
-             ((li) (list (string-append "- " (inline-text body))))
-             ((div) (append-map node-lines body))
-             (else (node-lines body))))
-         (append-map node-lines node)))
+       (let ((tag (car node))
+             (body (element-body node)))
+         (case tag
+           ((h1) (list (inline-text body)))
+           ((h2) (list "" (string-upcase (inline-text body)) ""))
+           ((h3) (list "" (inline-text body)))
+           ((p) (list (inline-text body)))
+           ((ul) (append-map node-lines body))
+           ((li) (list (string-append "- " (inline-text body))))
+           ((div) (append-map node-lines body))
+           (else (node-lines body))))
+       (append-map node-lines node)))
     (else '())))
 
 (define (blank-line? line)
@@ -68,10 +68,10 @@
       ((null? remaining) (reverse result))
       ((blank-line? (car remaining))
        (if previous-blank?
-           (loop (cdr remaining) result #t)
-           (loop (cdr remaining) (cons "" result) #t)))
+         (loop (cdr remaining) result #t)
+         (loop (cdr remaining) (cons "" result) #t)))
       (else
-       (loop (cdr remaining) (cons (car remaining) result) #f)))))
+        (loop (cdr remaining) (cons (car remaining) result) #f)))))
 
 (define (trim-blank-lines lines)
   (reverse (drop-while blank-line?
@@ -88,66 +88,66 @@
   (let ((items (filter (lambda (item) (not (string-null? item)))
                        (map string-trim-both (string-split line #\|)))))
     (if (or (null? items)
-            (any (lambda (item) (> (string-length item) text-width))
-                 items))
-        (list line)
-        (let loop ((remaining items)
-                   (current #f)
-                   (result '()))
-          (cond
-            ((null? remaining) (reverse (cons (or current "") result)))
-            (else
-             (let* ((item (car remaining))
-                    (candidate (if current
-                                   (string-append current " | " item)
-                                   item)))
-               (if (or (not current)
-                       (<= (string-length candidate) text-width))
-                   (loop (cdr remaining) candidate result)
-                   (loop (cdr remaining) item (cons current result))))))))))
+          (any (lambda (item) (> (string-length item) text-width))
+               items))
+      (list line)
+      (let loop ((remaining items)
+                 (current #f)
+                 (result '()))
+        (cond
+          ((null? remaining) (reverse (cons (or current "") result)))
+          (else
+            (let* ((item (car remaining))
+                   (candidate (if current
+                                (string-append current " | " item)
+                                item)))
+              (if (or (not current)
+                    (<= (string-length candidate) text-width))
+                (loop (cdr remaining) candidate result)
+                (loop (cdr remaining) item (cons current result))))))))))
 
 (define (wrap-line line)
   (cond
     ((<= (string-length line) text-width) (list line))
     ((string-contains line " | ") (wrap-pipe-line line))
     (else
-     (let* ((bullet? (string-prefix? "- " line))
-            (first-prefix (if bullet? "- " ""))
-            (next-prefix (if bullet? "  " ""))
-            (content (if bullet? (substring line 2) line))
-            (words (string-tokenize content)))
-       (if (or (null? words)
-               (any (lambda (word)
-                      (> (+ (string-length first-prefix)
-                            (string-length word))
-                         text-width))
-                    words))
-           ;; A single word is wider than the page; leave it intact.
-           (list line)
-           (let loop ((remaining words)
-                      (current first-prefix)
-                      (result '()))
-             (cond
-               ((null? remaining) (reverse (cons current result)))
-               (else
+      (let* ((bullet? (string-prefix? "- " line))
+             (first-prefix (if bullet? "- " ""))
+             (next-prefix (if bullet? "  " ""))
+             (content (if bullet? (substring line 2) line))
+             (words (string-tokenize content)))
+        (if (or (null? words)
+              (any (lambda (word)
+                     (> (+ (string-length first-prefix)
+                           (string-length word))
+                        text-width))
+                   words))
+          ;; A single word is wider than the page; leave it intact.
+          (list line)
+          (let loop ((remaining words)
+                     (current first-prefix)
+                     (result '()))
+            (cond
+              ((null? remaining) (reverse (cons current result)))
+              (else
                 (let* ((word (car remaining))
                        (candidate
                         (if (string=? current first-prefix)
-                            (string-append current word)
-                            (string-append current " " word))))
+                          (string-append current word)
+                          (string-append current " " word))))
                   (if (<= (string-length candidate) text-width)
-                      (loop (cdr remaining) candidate result)
-                      (loop (cdr remaining)
-                            (string-append next-prefix word)
-                            (cons current result))))))))))))
+                    (loop (cdr remaining) candidate result)
+                    (loop (cdr remaining)
+                          (string-append next-prefix word)
+                          (cons current result))))))))))))
 
 (define* (render-plain-text #:key locale persona)
   "Render @var{persona} as a plain-text resume for @var{locale}."
-  (let* ((lines (append-map node-lines
-                            (ats-main-body #:locale locale
-                                           #:persona persona)))
-         (lines (trim-blank-lines (collapse-blank-lines lines)))
-         (lines (append-map wrap-line lines)))
-    (if (null? lines)
-        ""
-        (string-append (string-join lines "\n") "\n"))))
+  (let* ((raw (append-map node-lines
+                          (ats-main-body #:locale locale
+                                         #:persona persona)))
+         (collapsed (trim-blank-lines (collapse-blank-lines raw)))
+         (wrapped (append-map wrap-line collapsed)))
+    (if (null? wrapped)
+      ""
+      (string-append (string-join wrapped "\n") "\n"))))

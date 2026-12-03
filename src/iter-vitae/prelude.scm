@@ -72,17 +72,15 @@
 ;;
 ;; k is expected to be a symbol
 (define-public (assq-ref-all-or-lang al k)
-  (if (not (list? al))
-      ""
-      (cond
-        ((not (equal? #f
-                      (assq 'all al)))
-         (assq-ref al
-                   'all))
-        ((not (equal? #f
-                      (assq k al)))
-         (assq-ref al k))
-        (else ""))))
+  (if (list? al)
+    (cond
+      ((assq 'all al)
+       (assq-ref al
+                 'all))
+      ((assq k al)
+       (assq-ref al k))
+      (else ""))
+    ""))
 
 ;; mk-class: Convert a list of symbols into a CSS `class` attribute value.
 ;;
@@ -101,21 +99,21 @@
 ;; name, and anything else is printed as a string.
 (define (locale-code locale)
   (if (symbol? locale)
-      (symbol->string locale)
-      (format #f "~a" locale)))
+    (symbol->string locale)
+    (format #f "~a" locale)))
 
 ;; Normalise a personal link into an absolute URL.  Values that already carry a
 ;; scheme (for example "https://example.org" or "mailto:") are kept as they
 ;; are; bare hosts get an https scheme.  Empty and non-string values are #f.
 (define (external-url value)
-  (let ((value (and value
-                    (string? value)
-                    (string-trim-both value))))
-    (and value
-         (not (string-null? value))
-         (if (string-contains value "://")
-             value
-             (string-append "https://" value)))))
+  (let ((trimmed (and value
+                   (string? value)
+                   (string-trim-both value))))
+    (and trimmed
+      (not (string-null? trimmed))
+      (if (string-contains trimmed "://")
+        trimmed
+        (string-append "https://" trimmed)))))
 
 ;; Dates in a persona are written with a readable `=>' range separator in
 ;; Scheme.  Visual themes show an en dash instead; the ATS theme normalizes it
@@ -123,62 +121,62 @@
 ;; string, so a missing date never prints "#f".
 (define (format-date-range value)
   (if (and (string? value) (not (string-null? value)))
-      (string-trim-both
-       (regexp-substitute/global #f "[ \t]*=>[ \t]*" value
-                                 'pre " – " 'post))
-      ""))
+    (string-trim-both
+     (regexp-substitute/global #f "[ \t]*=>[ \t]*" value
+                               'pre " – " 'post))
+    ""))
 
 ;; Turn a phone number into a tel: URL, keeping digits and a leading plus.
 (define (tel-url value)
-  (let ((value (and value
-                    (string? value)
-                    (string-trim-both value))))
-    (and value
-         (not (string-null? value))
-         (let ((number (string-filter (lambda (c)
-                                        (or (char-numeric? c)
-                                            (char=? c #\+)))
-                                      value)))
-           (and (not (string-null? number))
-                (string-append "tel:" number))))))
+  (let ((trimmed (and value
+                   (string? value)
+                   (string-trim-both value))))
+    (and trimmed
+      (not (string-null? trimmed))
+      (let ((digits (string-filter (lambda (c)
+                                     (or (char-numeric? c)
+                                       (char=? c #\+)))
+                                   trimmed)))
+        (and (not (string-null? digits))
+          (string-append "tel:" digits))))))
 
 ;; Read the optional link behind the job title, normalized to an absolute URL.
 ;; Returns #f when the persona has no link, so themes can emit a plain title.
 (define (job-title-link persona locale)
   (let ((links (assq-ref persona 'job-title-link)))
     (and (list? links)
-         (external-url (assq-ref-all-or-lang links locale)))))
+      (external-url (assq-ref-all-or-lang links locale)))))
 
 ;; Read one entry of the persona's personal-links alist, or #f when absent or
 ;; empty.  Keeping the emptiness check here means callers never emit
 ;; "https://"-only anchors for links the persona did not configure.
 (define (personal-link persona key)
   (let* ((links (assq-ref persona 'personal-links))
-         (value (and links (assq-ref links key)))
-         (value (and value
-                     (string? value)
-                     (string-trim-both value))))
-    (and value (not (string-null? value)) value)))
+         (raw (and links (assq-ref links key)))
+         (trimmed (and raw
+                    (string? raw)
+                    (string-trim-both raw))))
+    (and trimmed (not (string-null? trimmed)) trimmed)))
 
 ;; The optional profile picture is a plain string: an http(s) URL, a data URI,
 ;; or a path relative to the persona file.  Themes decide whether to show it.
 (define (persona-profile-picture persona)
   (let ((value (assq-ref persona 'profile-picture)))
     (and value
-         (string? value)
-         (let ((value (string-trim-both value)))
-           (and (not (string-null? value)) value)))))
+      (string? value)
+      (let ((trimmed (string-trim-both value)))
+        (and (not (string-null? trimmed)) trimmed)))))
 
 (define (profile-picture-mime path)
-  (let ((path (string-downcase path)))
+  (let ((lower (string-downcase path)))
     (cond
-      ((string-suffix? ".png" path) "image/png")
-      ((or (string-suffix? ".jpg" path)
-           (string-suffix? ".jpeg" path)) "image/jpeg")
-      ((string-suffix? ".webp" path) "image/webp")
-      ((string-suffix? ".gif" path) "image/gif")
-      ((string-suffix? ".svg" path) "image/svg+xml")
-      ((string-suffix? ".avif" path) "image/avif")
+      ((string-suffix? ".png" lower) "image/png")
+      ((or (string-suffix? ".jpg" lower)
+         (string-suffix? ".jpeg" lower)) "image/jpeg")
+      ((string-suffix? ".webp" lower) "image/webp")
+      ((string-suffix? ".gif" lower) "image/gif")
+      ((string-suffix? ".svg" lower) "image/svg+xml")
+      ((string-suffix? ".avif" lower) "image/avif")
       (else #f))))
 
 ;; Guile 3.0 does not ship SRFI-207, and the project should not depend on
@@ -195,9 +193,9 @@
         (let* ((remaining (- length index))
                (byte-0 (bytevector-u8-ref bytevector index))
                (byte-1 (and (> remaining 1)
-                            (bytevector-u8-ref bytevector (+ index 1))))
+                         (bytevector-u8-ref bytevector (+ index 1))))
                (byte-2 (and (> remaining 2)
-                            (bytevector-u8-ref bytevector (+ index 2)))))
+                         (bytevector-u8-ref bytevector (+ index 2)))))
           (display (string-ref base64-alphabet
                                (ash byte-0 -2))
                    port)
@@ -206,16 +204,16 @@
                                        (if byte-1 (ash byte-1 -4) 0)))
                    port)
           (if byte-1
-              (display (string-ref base64-alphabet
-                                   (logior (ash (logand byte-1 15) 2)
-                                           (if byte-2 (ash byte-2 -6) 0)))
-                       port)
-              (display "=" port))
+            (display (string-ref base64-alphabet
+                                 (logior (ash (logand byte-1 15) 2)
+                                         (if byte-2 (ash byte-2 -6) 0)))
+                     port)
+            (display "=" port))
           (if byte-2
-              (display (string-ref base64-alphabet
-                                   (logand byte-2 63))
-                       port)
-              (display "=" port))
+            (display (string-ref base64-alphabet
+                                 (logand byte-2 63))
+                     port)
+            (display "=" port))
           (loop (+ index 3)))))
     (get-output-string port)))
 
@@ -223,43 +221,43 @@
 ;; Remote URLs and already-inlined images pass through.  Unknown schemes and
 ;; unsupported extensions fail loudly instead of producing a broken image.
 (define* (resolve-profile-picture value #:optional (base-directory "."))
-  (let ((value (and value
-                    (string? value)
-                    (string-trim-both value))))
-    (and value
-         (not (string-null? value))
-         (let* ((lower (string-downcase value))
-                (base-directory (or base-directory ".")))
-           (cond
-             ((string-prefix? "data:image/" lower) value)
-             ((or (string-prefix? "https://" lower)
-                  (string-prefix? "http://" lower)) value)
-             ((string-contains value "://")
-              (error "Profile picture must use http(s), data:image or a local path:"
-                     value))
-             (else
-              (let* ((path (if (string-prefix? "/" value)
-                               value
-                               (in-vicinity base-directory value)))
-                     (mime (profile-picture-mime path)))
-                (unless mime
-                  (error "Unsupported profile picture format; use PNG, JPEG, WebP, GIF, AVIF or SVG:"
-                         path))
-                (unless (file-exists? path)
-                  (error "Profile picture not found:" path))
-                (string-append "data:" mime ";base64,"
-                               (base64-encode
-                                (call-with-input-file path
-                                  get-bytevector-all))))))))))
+  (let ((trimmed (and value
+                   (string? value)
+                   (string-trim-both value))))
+    (and trimmed
+      (not (string-null? trimmed))
+      (let* ((lower (string-downcase trimmed))
+             (base (or base-directory ".")))
+        (cond
+          ((string-prefix? "data:image/" lower) trimmed)
+          ((or (string-prefix? "https://" lower)
+             (string-prefix? "http://" lower)) trimmed)
+          ((string-contains trimmed "://")
+           (error "Profile picture must use http(s), data:image or a local path:"
+                  trimmed))
+          (else
+            (let* ((path (if (string-prefix? "/" trimmed)
+                           trimmed
+                           (in-vicinity base trimmed)))
+                   (mime (profile-picture-mime path)))
+              (unless mime
+                (error "Unsupported profile picture format; use PNG, JPEG, WebP, GIF, AVIF or SVG:"
+                       path))
+              (unless (file-exists? path)
+                (error "Profile picture not found:" path))
+              (string-append "data:" mime ";base64,"
+                             (base64-encode
+                              (call-with-input-file path
+                                                    get-bytevector-all))))))))))
 
 ;; Resolve a numeric language level (1-5) to its localized label.  Returning
 ;; #f for an unknown level lets themes omit a cell instead of printing "#f".
 (define* (language-proficiency-label persona locale level)
   (let* ((scale (and persona (assq-ref persona 'language-proficiency)))
-         (labels (and (list? scale)
-                      (assq-ref-all-or-lang scale locale))))
-    (and (list? labels)
-         (assoc-ref labels level))))
+         (scale-labels (and (list? scale)
+                         (assq-ref-all-or-lang scale locale))))
+    (and (list? scale-labels)
+      (assoc-ref scale-labels level))))
 
 ;; How a persona wants its languages shown: one column per skill (`table',
 ;; the default) or one line per language (`list').  A misspelt value is
@@ -270,9 +268,9 @@
     (cond ((eq? style 'list) 'list)
           ((or (not style) (eq? style 'table)) 'table)
           (else
-           (error
-            "Unknown language-proficiency-style; expected 'table or 'list:"
-            style)))))
+            (error
+             "Unknown language-proficiency-style; expected 'table or 'list:"
+             style)))))
 
 ;; Collapse (label . level) pairs into one phrase: the level when every skill
 ;; agrees, otherwise the skills spelled out.  The ats theme and the compact
@@ -283,28 +281,28 @@
     ((every (lambda (pair) (string=? (cdr (car pairs)) (cdr pair))) pairs)
      (cdr (car pairs)))
     (else
-     (string-join (map (lambda (pair)
-                         (format #f "~a: ~a" (car pair) (cdr pair)))
-                       pairs)
-                  "; "))))
+      (string-join (map (lambda (pair)
+                          (format #f "~a: ~a" (car pair) (cdr pair)))
+                        pairs)
+                   "; "))))
 
 ;; The one level the compact display claims for a language: the middle of its
 ;; reading, speaking and writing scores, so a single outlier cannot decide the
 ;; claim in either direction.  #f when the persona gave no level at all.
 (define* (language-proficiency-summary persona locale language)
   (let* ((proficiency (and (list? language)
-                           (assq-ref language 'proficiency)))
+                        (assq-ref language 'proficiency)))
          (levels (if (list? proficiency)
-                     (sort (filter-map (lambda (column)
-                                         (assq-ref proficiency column))
-                                       '(reading speaking writing))
-                           <)
-                     '())))
+                   (sort (filter-map (lambda (column)
+                                       (assq-ref proficiency column))
+                                     '(reading speaking writing))
+                         <)
+                   '())))
     (and (pair? levels)
-         (language-proficiency-label persona
-                                     locale
-                                     (list-ref levels
-                                               (quotient (length levels) 2))))))
+      (language-proficiency-label persona
+                                  locale
+                                  (list-ref levels
+                                            (quotient (length levels) 2))))))
 
 ;; One language as a compact line: its name, then the level it claims.
 (define* (language-line #:key locale persona language)
@@ -327,20 +325,20 @@
 ;; so an unscaled CV is byte-for-byte what it was before this setting existed.
 (define (document-zoom-attribute persona)
   (let ((zoom (document-zoom (or (and persona
-                                      (assq-ref persona 'document-zoom))
-                                 1))))
+                                   (assq-ref persona 'document-zoom))
+                               1))))
     (if (= zoom 1)
-        '()
-        `((style ,(string-append "zoom: " (number->string zoom)))))))
+      '()
+      `((style ,(string-append "zoom: " (number->string zoom)))))))
 
 ;; Read one entry of the persona's personal-contact alist, or #f when absent.
 (define (personal-contact-value persona key)
   (let* ((contact (assq-ref persona 'personal-contact))
-         (value (and contact (assq-ref contact key)))
-         (value (and value
-                     (string? value)
-                     (string-trim-both value))))
-    (and value (not (string-null? value)) value)))
+         (raw (and contact (assq-ref contact key)))
+         (trimmed (and raw
+                    (string? raw)
+                    (string-trim-both raw))))
+    (and trimmed (not (string-null? trimmed)) trimmed)))
 
 (define (log-message msg)
   (display (format #f "\n~a\n" msg)))
@@ -380,10 +378,10 @@
 ;; rather than a hard-coded path so an installed copy can keep its assets in
 ;; the store while the caller's working directory is somewhere else.
 (define* (load-asset-library #:optional (resources "resources"))
-  (let ((resources (or resources "resources")))
+  (let ((directory (or resources "resources")))
     (build-asset-library
      (map (lambda (name)
-            (in-vicinity (in-vicinity resources "css") name))
+            (in-vicinity (in-vicinity directory "css") name))
           asset-names))))
 
 ;; Read one theme stylesheet, with newlines removed.  Stylesheets are cached by
@@ -391,18 +389,18 @@
 (define css-cache (make-hash-table))
 
 (define* (asset-css name #:optional (resources "resources"))
-  (let* ((resources (or resources "resources"))
-         (path (in-vicinity (in-vicinity resources "css") name))
+  (let* ((directory (or resources "resources"))
+         (path (in-vicinity (in-vicinity directory "css") name))
          (cached (hash-ref css-cache path)))
     (or cached
-        (let ((css (call-with-input-file
-                       path
-                     (lambda (port)
-                       (string-replace-substring (get-string-all port)
-                                                 "\n"
-                                                 "")))))
-          (hash-set! css-cache path css)
-          css))))
+      (let ((css (call-with-input-file
+                  path
+                  (lambda (port)
+                    (string-replace-substring (get-string-all port)
+                                              "\n"
+                                              "")))))
+        (hash-set! css-cache path css)
+        css))))
 
 ;;; ====== The faces a document is set in ======
 ;;;
@@ -433,7 +431,7 @@
 (define* (self-hosted-faces #:key (base #f))
   "The `@@font-face' block that declares the three families, each file
 addressed from @var{base} -- the `font-base' parameter unless one is given."
-  (let ((base (or base (font-base))))
+  (let ((root (or base (font-base))))
     (string-join (map (lambda (spec)
                         (let ((family (list-ref spec 0))
                               (style (list-ref spec 1))
@@ -446,7 +444,7 @@ addressed from @var{base} -- the `font-base' parameter unless one is given."
   font-display: swap;
   src: url('~a~a') format('woff2');
 }
-" family style weight base file)))
+" family style weight root file)))
                       font-face-specs)
                  "\n")))
 
@@ -456,63 +454,63 @@ addressed from @var{base} -- the `font-base' parameter unless one is given."
 ;; `&amp;' becomes `&'.  Strings are the only supported input; anything else is
 ;; treated as empty.
 (define (decode-html-entities value)
-  (if (not (string? value))
-      ""
-      (let ((entities '(("&nbsp;" . " ") ("&lt;" . "<")
-                        ("&gt;" . ">") ("&quot;" . "\"")
-                        ("&#39;" . "'") ("&apos;" . "'")
-                        ("&ndash;" . "–") ("&mdash;" . "—")
-                        ("&hellip;" . "…")
-                        ("&lsquo;" . "‘") ("&rsquo;" . "’")
-                        ("&ldquo;" . "“") ("&rdquo;" . "”")
-                        ("&bull;" . "•") ("&middot;" . "·")
-                        ("&minus;" . "−") ("&times;" . "×")
-                        ("&copy;" . "©") ("&reg;" . "®")
-                        ("&trade;" . "™") ("&deg;" . "°")
-                        ("&euro;" . "€") ("&pound;" . "£")
-                        ("&yen;" . "¥")
-                        ;; Keep this one last so a literal `&amp;mdash;' is
-                        ;; decoded exactly once, to the text `&mdash;'.
-                        ("&amp;" . "&"))))
-        (fold (lambda (entity text)
-                (string-replace-substring text (car entity) (cdr entity)))
-              value entities))))
+  (if (string? value)
+    (let ((entities '(("&nbsp;" . " ") ("&lt;" . "<")
+                      ("&gt;" . ">") ("&quot;" . "\"")
+                      ("&#39;" . "'") ("&apos;" . "'")
+                      ("&ndash;" . "–") ("&mdash;" . "—")
+                      ("&hellip;" . "…")
+                      ("&lsquo;" . "‘") ("&rsquo;" . "’")
+                      ("&ldquo;" . "“") ("&rdquo;" . "”")
+                      ("&bull;" . "•") ("&middot;" . "·")
+                      ("&minus;" . "−") ("&times;" . "×")
+                      ("&copy;" . "©") ("&reg;" . "®")
+                      ("&trade;" . "™") ("&deg;" . "°")
+                      ("&euro;" . "€") ("&pound;" . "£")
+                      ("&yen;" . "¥")
+                      ;; Keep this one last so a literal `&amp;mdash;' is
+                      ;; decoded exactly once, to the text `&mdash;'.
+                      ("&amp;" . "&"))))
+      (fold (lambda (entity text)
+              (string-replace-substring text (car entity) (cdr entity)))
+            value entities))
+    ""))
 
 (define (plain-text value)
-  (if (not (string? value))
-      ""
-      (decode-html-entities
-       ;; Only real tag-shaped text is removed.  A comparison such as
-       ;; "latency < 50 > budget" must survive plain-text conversion.
-       (regexp-substitute/global #f "</?[a-zA-Z][^>]*>" value
-                                 'pre "" 'post))))
+  (if (string? value)
+    (decode-html-entities
+     ;; Only real tag-shaped text is removed.  A comparison such as
+     ;; "latency < 50 > budget" must survive plain-text conversion.
+     (regexp-substitute/global #f "</?[a-zA-Z][^>]*>" value
+                               'pre "" 'post))
+    ""))
 
 ;; Create @var{path} and every missing parent, like `mkdir -p'.  This replaces
 ;; shelling out to mkdir, which broke on directory names containing spaces and
 ;; made the destination part of a shell command line.
 (define (make-directories path)
-  (let ((path (if (and (string-suffix? "/" path)
+  (let ((trimmed (if (and (string-suffix? "/" path)
                        (> (string-length path) 1))
-                  (string-drop-right path 1)
-                  path)))
+                   (string-drop-right path 1)
+                   path)))
     (cond
-      ((or (string-null? path)
-           (string=? path ".")
-           (string=? path "..")
-           (string=? path "/")
-           (file-exists? path))
+      ((or (string-null? trimmed)
+         (string=? trimmed ".")
+         (string=? trimmed "..")
+         (string=? trimmed "/")
+         (file-exists? trimmed))
        #t)
       (else
-       (make-directories (dirname path))
-       (mkdir path)))))
+        (make-directories (dirname trimmed))
+        (mkdir trimmed)))))
 
 ;; The platform's temporary directory.  TMPDIR is the POSIX convention; Windows
 ;; sets TEMP or TMP instead, and /tmp is the last-resort fallback.
 (define (temporary-directory)
   (or (getenv "TMPDIR")
-      (getenv "TEMP")
-      (getenv "TMP")
-      "/tmp"))
+    (getenv "TEMP")
+    (getenv "TMP")
+    "/tmp"))
 
 ;; Delete a file or a directory tree without following symlinks.  This mirrors
 ;; `rm -rf' without going through a shell, so destinations are never parsed as
@@ -528,4 +526,4 @@ addressed from @var{base} -- the `font-base' parameter unless one is given."
                    (scandir path))
          (rmdir path))
         (else
-         (delete-file path))))))
+          (delete-file path))))))

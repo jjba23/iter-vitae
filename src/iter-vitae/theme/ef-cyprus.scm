@@ -298,15 +298,15 @@
                                                      resources))
                                   (style ,ef-cyprus-styles))
                             (body (@ (class ,(mk-class '(wrap-break-word flex
-                                                         md:justify-center))))
+                                                                         md:justify-center))))
                                   (div (@ (class ,(mk-class '(ef-page w-full
-                                                                   min-w-0
-                                                                   px-4 sm:px-8
-                                                                   md:px-12
-                                                                   py-4
-                                                                   sm:py-8
-                                                                   md:py-12
-                                                                   font-sans))))
+                                                                      min-w-0
+                                                                      px-4 sm:px-8
+                                                                      md:px-12
+                                                                      py-4
+                                                                      sm:py-8
+                                                                      md:py-12
+                                                                      font-sans))))
                                        ,@body
                                        ,(page-footer #:persona persona
                                                      #:locale locale))))))
@@ -317,14 +317,14 @@
             (div (@ (class ,(mk-class '(flex flex-row flex-wrap gap-2
                                              justify-evenly))))
                  ,(and (personal-link persona 'blog)
-                       (render-blog-link #:locale locale
-                                         #:persona persona))
+                    (render-blog-link #:locale locale
+                                      #:persona persona))
                  ,(and (personal-link persona 'code)
-                       (render-code-link #:locale locale
-                                         #:persona persona))
+                    (render-code-link #:locale locale
+                                      #:persona persona))
                  ,(and (personal-link persona 'linked-in)
-                       (render-linked-in-link #:locale locale
-                                              #:persona persona)))
+                    (render-linked-in-link #:locale locale
+                                           #:persona persona)))
             (div (@ (class ,(mk-class '(my-2 block text-center font-sans))))
                  (div (@ (class ,(mk-class '(flex flex-row gap-3 flex-wrap
                                                   justify-center))))
@@ -337,14 +337,14 @@
 (define* (render-profile-picture #:key locale persona)
   (let ((picture (persona-profile-picture persona)))
     (and picture
-         `(img (@ (class "ef-portrait")
-                  (src ,picture)
-                  (alt ,(plain-text
-                         (assq-ref-all-or-lang (assq-ref persona
-                                                          'display-name)
-                                               locale)))
-                  (width "108")
-                  (height "108"))))))
+      `(img (@ (class "ef-portrait")
+               (src ,picture)
+               (alt ,(plain-text
+                      (assq-ref-all-or-lang (assq-ref persona
+                                                      'display-name)
+                                            locale)))
+               (width "108")
+               (height "108"))))))
 
 (define* (render-display-name #:key locale persona)
   `(h1 (@ (class ,display-name-face))
@@ -354,69 +354,69 @@
 (define* (render-job-title #:key locale persona)
   (let ((link (job-title-link persona locale)))
     (if link
-        `(a (@ (class ,(string-append "ef-role " h2-special-face))
-               (href ,link))
-            ,(assq-ref-all-or-lang (assq-ref persona
-                                             'job-title) locale))
-        `(p (@ (class ,(string-append "ef-role " h2-special-face)))
-             ,(assq-ref-all-or-lang (assq-ref persona
-                                              'job-title) locale)))))
+      `(a (@ (class ,(string-append "ef-role " h2-special-face))
+             (href ,link))
+          ,(assq-ref-all-or-lang (assq-ref persona
+                                           'job-title) locale))
+      `(p (@ (class ,(string-append "ef-role " h2-special-face)))
+          ,(assq-ref-all-or-lang (assq-ref persona
+                                           'job-title) locale)))))
 
 (define* (render-email #:key locale persona)
   (let ((email (personal-contact-value persona 'emails)))
     (and email
-         `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-envelope text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (href ,(string-append "mailto:" email)))
-                   ,email))))))
+      `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
+             (i (@ (class ,(mk-class '(ph ph-envelope text-onyx-500 text-xl)))
+                   (aria-hidden "true")) "")
+             (a (@ (class ,small-a-face)
+                   (href ,(string-append "mailto:" email)))
+                ,email))))))
 
 (define* (render-phone-number #:key locale persona)
   (let ((phone (personal-contact-value persona 'phone-numbers)))
     (and phone
-         `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-phone text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (href ,(tel-url phone)))
-                   (small (@ (class ,address-face)) ,phone)))))))
+      `((div (@ (class ,(mk-class '(flex gap-1 items-center))))
+             (i (@ (class ,(mk-class '(ph ph-phone text-onyx-500 text-xl)))
+                   (aria-hidden "true")) "")
+             (a (@ (class ,small-a-face)
+                   (href ,(tel-url phone)))
+                (small (@ (class ,address-face)) ,phone)))))))
 
 (define* (render-blog-link #:key locale persona)
   (let ((blog (personal-link persona 'blog)))
     (and blog
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url blog)))
-                   ,blog))))))
+      `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
+             (i (@ (class ,(mk-class '(ph ph-rss text-onyx-500 text-xl)))
+                   (aria-hidden "true")) "")
+             (a (@ (class ,small-a-face)
+                   (target "_blank")
+                   (rel "noopener noreferrer")
+                   (href ,(external-url blog)))
+                ,blog))))))
 
 (define* (render-code-link #:key locale persona)
   (let ((code (personal-link persona 'code)))
     (and code
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-code text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url code)))
-                   ,code))))))
+      `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
+             (i (@ (class ,(mk-class '(ph ph-code text-onyx-500 text-xl)))
+                   (aria-hidden "true")) "")
+             (a (@ (class ,small-a-face)
+                   (target "_blank")
+                   (rel "noopener noreferrer")
+                   (href ,(external-url code)))
+                ,code))))))
 
 (define* (render-linked-in-link #:key locale persona)
   (let ((linked-in (personal-link persona 'linked-in)))
     (and linked-in
-         `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
-                (i (@ (class ,(mk-class '(ph ph-link text-onyx-500 text-xl)))
-                      (aria-hidden "true")) "")
-                (a (@ (class ,small-a-face)
-                      (target "_blank")
-                      (rel "noopener noreferrer")
-                      (href ,(external-url linked-in)))
-                   ,linked-in))))))
+      `((div (@ (class ,(mk-class '(flex flex-row gap-1 items-center))))
+             (i (@ (class ,(mk-class '(ph ph-link text-onyx-500 text-xl)))
+                   (aria-hidden "true")) "")
+             (a (@ (class ,small-a-face)
+                   (target "_blank")
+                   (rel "noopener noreferrer")
+                   (href ,(external-url linked-in)))
+                ,linked-in))))))
 
 (define* (render-address-lines #:key locale persona)
   `(small (@ (class ,(mk-class '(flex flex-col))))
@@ -452,20 +452,20 @@
 ;; every section, including the optional ones.
 (define* (ef-section-heading #:key locale persona title-key icon)
   (let ((title (assq-ref-all-or-lang (assq-ref (assq-ref persona 'titles)
-                                                title-key)
+                                               title-key)
                                      locale)))
     (if icon
-        `((div (@ (class ,(mk-class '(flex flex-row flex-wrap gap-3
-                                           items-center))))
-               (i (@ (class ,(mk-class (list 'ef-section-icon
-                                             'ph
-                                             'text-xl
-                                             icon)))
-                     (aria-hidden "true")) "")
-               (h4 (@ (class ,(string-append "ef-section-title " h4-face)))
-                   ,title)))
-        `((h4 (@ (class ,(string-append "ef-section-title " h4-face)))
-              ,title)))))
+      `((div (@ (class ,(mk-class '(flex flex-row flex-wrap gap-3
+                                         items-center))))
+             (i (@ (class ,(mk-class (list 'ef-section-icon
+                                           'ph
+                                           'text-xl
+                                           icon)))
+                   (aria-hidden "true")) "")
+             (h4 (@ (class ,(string-append "ef-section-title " h4-face)))
+                 ,title)))
+      `((h4 (@ (class ,(string-append "ef-section-title " h4-face)))
+            ,title)))))
 
 (define* (render-skills #:key locale persona)
   (let ((skills (filter-map
@@ -475,15 +475,15 @@
                      (and (not (string-null? text)) text)))
                  (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
-        '()
-        `(,@(ef-section-heading #:locale locale
-                                #:persona persona
-                                #:title-key 'skills
-                                #:icon 'ph-wrench)
-          (ul (@ (class "ef-skills"))
-              ,(map (lambda (skill)
-                      `(li (@ (class "ef-skill")) ,skill))
-                    skills))))))
+      '()
+      `(,@(ef-section-heading #:locale locale
+                              #:persona persona
+                              #:title-key 'skills
+                              #:icon 'ph-wrench)
+        (ul (@ (class "ef-skills"))
+            ,(map (lambda (skill)
+                    `(li (@ (class "ef-skill")) ,skill))
+                  skills))))))
 
 (define* (render-jobs #:key locale persona)
   (map (lambda (job)
@@ -497,8 +497,8 @@
                               (h5 (@ (class ,h5-strong-face))
                                   ,(string-append
                                     (assq-ref-all-or-lang (assq-ref job
-                                                                     'position)
-                                                           locale)
+                                                                    'position)
+                                                          locale)
                                     ", ")
                                   (span (@ (class ,h5-face))
                                         ,(assq-ref-all-or-lang (assq-ref job
@@ -509,15 +509,15 @@
                                                                        'location)
                                                              locale)))
                                   (if (string-null? location)
-                                      '()
-                                      `((em (@ (class ,h5-em-face))
-                                            ,(format #f "— ~a" location))))))
+                                    '()
+                                    `((em (@ (class ,h5-em-face))
+                                          ,(format #f "— ~a" location))))))
                          (span (@ (class ,(mk-class '(ef-date pl-2 text-sm
-                                                               md:text-md
-                                                               font-light))))
+                                                              md:text-md
+                                                              font-light))))
                                ,(format-date-range
                                  (assq-ref-all-or-lang (assq-ref job
-                                                                  'time)
+                                                                 'time)
                                                        locale)))
                          (div (@ (class ,(mk-class '(pl-2))))
                               (ul ,(map (lambda (ip)
@@ -541,29 +541,29 @@
                               (h5 (@ (class ,h5-strong-face))
                                   ,(string-append
                                     (assq-ref-all-or-lang (assq-ref education
-                                                                     'position)
-                                                           locale)
+                                                                    'position)
+                                                          locale)
                                     ", ")
                                   (span (@ (class ,h5-face))
                                         ,(assq-ref-all-or-lang (assq-ref
-                                                               education
-                                                               'name)
-                                                              locale)))
+                                                                education
+                                                                'name)
+                                                               locale)))
                               ,@(let ((location
                                        (assq-ref-all-or-lang (assq-ref
                                                               education
                                                               'location)
                                                              locale)))
                                   (if (string-null? location)
-                                      '()
-                                      `((em (@ (class ,h5-em-face))
-                                            ,(format #f "— ~a" location))))))
+                                    '()
+                                    `((em (@ (class ,h5-em-face))
+                                          ,(format #f "— ~a" location))))))
                          (span (@ (class ,(mk-class '(ef-date pl-2 text-sm
-                                                               md:text-md
-                                                               font-light))))
+                                                              md:text-md
+                                                              font-light))))
                                ,(format-date-range
                                  (assq-ref-all-or-lang (assq-ref education
-                                                                  'time)
+                                                                 'time)
                                                        locale)))
                          (div (@ (class ,(mk-class '(pl-2))))
                               (ul ,(map (lambda (ip)
@@ -581,66 +581,66 @@
 
 (define* (render-languages #:key locale persona)
   (if (eq? (language-proficiency-style persona) 'list)
-      (map (lambda (language)
-             `(p (@ (class ,p-face))
-                 ,@(language-line #:locale locale
-                                  #:persona persona
-                                  #:language language)))
-           (assq-ref persona 'languages))
-      `(div (@ (class ,(mk-class '(w-full overflow-x-auto))))
-        (table (@ (class ,(string-append "ef-table " table-face)))
-               (thead (tr (@ (class ,top-row-face))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang
-                                (assq-ref (assq-ref persona 'titles)
-                                          'language-name)
-                                locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'reading)
-                                                     locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'speaking)
-                                                     locale))
-                          (th (@ (class ,th-face))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'writing)
-                                                     locale))))
-               (tbody ,(map (lambda (l)
-                              `((tr (td (@ (class ,first-td-face))
-                                        ,(assq-ref-all-or-lang (assq-ref l
-                                                                         'name)
-                                                                locale))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'reading)))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'speaking)))
-                                    (td (@ (class ,td-face))
-                                        ,(language-proficiency->string
-                                          #:persona persona
-                                          #:locale locale
-                                          #:level (assq-ref (assq-ref l
-                                                                      'proficiency)
-                                                            'writing))))))
-                            (assq-ref persona
-                                      'languages)))))))
+    (map (lambda (language)
+           `(p (@ (class ,p-face))
+               ,@(language-line #:locale locale
+                                #:persona persona
+                                #:language language)))
+         (assq-ref persona 'languages))
+    `(div (@ (class ,(mk-class '(w-full overflow-x-auto))))
+          (table (@ (class ,(string-append "ef-table " table-face)))
+                 (thead (tr (@ (class ,top-row-face))
+                            (th (@ (class ,th-face))
+                                ,(assq-ref-all-or-lang
+                                  (assq-ref (assq-ref persona 'titles)
+                                            'language-name)
+                                  locale))
+                            (th (@ (class ,th-face))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'reading)
+                                                       locale))
+                            (th (@ (class ,th-face))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'speaking)
+                                                       locale))
+                            (th (@ (class ,th-face))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'writing)
+                                                       locale))))
+                 (tbody ,(map (lambda (l)
+                                `((tr (td (@ (class ,first-td-face))
+                                          ,(assq-ref-all-or-lang (assq-ref l
+                                                                           'name)
+                                                                 locale))
+                                      (td (@ (class ,td-face))
+                                          ,(language-proficiency->string
+                                            #:persona persona
+                                            #:locale locale
+                                            #:level (assq-ref (assq-ref l
+                                                                        'proficiency)
+                                                              'reading)))
+                                      (td (@ (class ,td-face))
+                                          ,(language-proficiency->string
+                                            #:persona persona
+                                            #:locale locale
+                                            #:level (assq-ref (assq-ref l
+                                                                        'proficiency)
+                                                              'speaking)))
+                                      (td (@ (class ,td-face))
+                                          ,(language-proficiency->string
+                                            #:persona persona
+                                            #:locale locale
+                                            #:level (assq-ref (assq-ref l
+                                                                        'proficiency)
+                                                              'writing))))))
+                              (assq-ref persona
+                                        'languages)))))))
 
 (define* (ef-cyprus-main-body #:key locale persona)
   `((div (@ (class ,(mk-class '(ef-header flex flex-col md:flex-row
@@ -663,64 +663,64 @@
                                      #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'short-intro) '()))
-          '()
-          `((div (@ (class ,(mk-class '(mt-8))))
-                 ,@(ef-section-heading #:locale locale
-                                       #:persona persona
-                                       #:title-key 'short-intro
-                                       #:icon 'ph-user))
-            ,@(render-short-intro #:locale locale
-                                  #:persona persona)))
+        '()
+        `((div (@ (class ,(mk-class '(mt-8))))
+               ,@(ef-section-heading #:locale locale
+                                     #:persona persona
+                                     #:title-key 'short-intro
+                                     #:icon 'ph-user))
+          ,@(render-short-intro #:locale locale
+                                #:persona persona)))
 
     ,@(render-skills #:locale locale
                      #:persona persona)
 
     ,@(if (null? (or (assq-ref persona 'jobs) '()))
-          '()
-          `(,@(ef-section-heading #:locale locale
-                                  #:persona persona
-                                  #:title-key 'work-experience
-                                  #:icon 'ph-briefcase)
-            ,@(render-jobs #:locale locale
-                           #:persona persona)))
+        '()
+        `(,@(ef-section-heading #:locale locale
+                                #:persona persona
+                                #:title-key 'work-experience
+                                #:icon 'ph-briefcase)
+          ,@(render-jobs #:locale locale
+                         #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'education) '()))
-          '()
-          `((div (@ (class "ef-education"))
-                 (hr (@ (class ,hr-face)))
-                 ,@(ef-section-heading #:locale locale
-                                       #:persona persona
-                                       #:title-key 'education
-                                       #:icon 'ph-student)
-                 ,@(render-education #:locale locale
-                                     #:persona persona))))
+        '()
+        `((div (@ (class "ef-education"))
+               (hr (@ (class ,hr-face)))
+               ,@(ef-section-heading #:locale locale
+                                     #:persona persona
+                                     #:title-key 'education
+                                     #:icon 'ph-student)
+               ,@(render-education #:locale locale
+                                   #:persona persona))))
 
     ,@(if (null? (or (assq-ref persona 'languages) '()))
-          '()
-          `((hr (@ (class ,hr-face)))
-            ,@(ef-section-heading #:locale locale
-                                  #:persona persona
-                                  #:title-key 'language
-                                  #:icon 'ph-translate)
-            ,(render-languages #:persona persona
-                               #:locale locale)))
+        '()
+        `((hr (@ (class ,hr-face)))
+          ,@(ef-section-heading #:locale locale
+                                #:persona persona
+                                #:title-key 'language
+                                #:icon 'ph-translate)
+          ,(render-languages #:persona persona
+                             #:locale locale)))
 
     ,@(if (nil? (assq-ref persona 'driver-licenses))
-          '()
-          `((hr (@ (class ,hr-face)))
-            ,@(ef-section-heading #:locale locale
-                                  #:persona persona
-                                  #:title-key 'driver-license
-                                  #:icon 'ph-car)
-            ,(render-driver-licenses #:locale locale
-                                     #:persona persona)))
+        '()
+        `((hr (@ (class ,hr-face)))
+          ,@(ef-section-heading #:locale locale
+                                #:persona persona
+                                #:title-key 'driver-license
+                                #:icon 'ph-car)
+          ,(render-driver-licenses #:locale locale
+                                   #:persona persona)))
 
     ,@(if (nil? (assq-ref persona 'interests-hobbies))
-          '()
-          `((hr (@ (class ,hr-face)))
-            ,@(ef-section-heading #:locale locale
-                                  #:persona persona
-                                  #:title-key 'interests-hobbies
-                                  #:icon 'ph-person-simple-ski)
-            ,(render-interests-hobbies #:locale locale
-                                       #:persona persona)))))
+        '()
+        `((hr (@ (class ,hr-face)))
+          ,@(ef-section-heading #:locale locale
+                                #:persona persona
+                                #:title-key 'interests-hobbies
+                                #:icon 'ph-person-simple-ski)
+          ,(render-interests-hobbies #:locale locale
+                                     #:persona persona)))))

@@ -25,7 +25,6 @@
              ((guix licenses)
               #:prefix license:))
 
-
 (define-public guile-veritas
   (package
     (name "guile-veritas")
@@ -103,5 +102,9 @@ projects are installed under share/olive-css/resources/css.")
                           direvent
                           (specification->package "texinfo")
                           guile-veritas
+                          ;; `maak fmt' and `maak lint' format and check the
+                          ;; tree with this, so the version in the pin is the
+                          ;; version the gate uses.
+                          (specification->package "sift")
                           watchexec
                           (specification->package "guile-dokgen")))

@@ -24,8 +24,8 @@
 (define (normalize-theme theme)
   "Return @var{theme} when it is known, otherwise the default theme."
   (if (memq theme document-themes)
-      theme
-      'ef-cyprus))
+    theme
+    'ef-cyprus))
 
 (define (theme-procedures theme)
   "Return a pair of the HTML template and body procedures for @var{theme}."
@@ -39,4 +39,4 @@
     ((fundamental)
      (cons fundamental-html-template fundamental-main-body))
     (else
-     (cons ef-cyprus-html-template ef-cyprus-main-body))))
+      (cons ef-cyprus-html-template ef-cyprus-main-body))))

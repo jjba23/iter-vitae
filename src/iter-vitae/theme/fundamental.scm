@@ -142,7 +142,7 @@
   .fundamental-footer {
     display: none !important;
   }
-}" )
+}")
 
 ;; --- Templates ---
 
@@ -165,14 +165,14 @@
               (style ,footer-container-style))
            (div (@ (style ,footer-flex-style))
                 ,(and (personal-link persona 'blog)
-                      (render-blog-link #:locale locale
-                                        #:persona persona))
+                   (render-blog-link #:locale locale
+                                     #:persona persona))
                 ,(and (personal-link persona 'code)
-                      (render-code-link #:locale locale
-                                        #:persona persona))
+                   (render-code-link #:locale locale
+                                     #:persona persona))
                 ,(and (personal-link persona 'linked-in)
-                      (render-linked-in-link #:locale locale
-                                             #:persona persona)))
+                   (render-linked-in-link #:locale locale
+                                          #:persona persona)))
            (div (small "Made with "
                        (a (@ (style ,link-style)
                              (href "https://codeberg.org/jjba23/iter-vitae"))
@@ -181,14 +181,14 @@
 (define* (render-profile-picture #:key locale persona)
   (let ((picture (persona-profile-picture persona)))
     (and picture
-         `(img (@ (style ,portrait-style)
-                  (src ,picture)
-                  (alt ,(plain-text
-                         (assq-ref-all-or-lang (assq-ref persona
-                                                          'display-name)
-                                               locale)))
-                  (width "88")
-                  (height "88"))))))
+      `(img (@ (style ,portrait-style)
+               (src ,picture)
+               (alt ,(plain-text
+                      (assq-ref-all-or-lang (assq-ref persona
+                                                      'display-name)
+                                            locale)))
+               (width "88")
+               (height "88"))))))
 
 (define* (render-display-name #:key locale persona)
   `(h1 (@ (style ,h1-style))
@@ -199,53 +199,53 @@
   (let ((link (job-title-link persona locale)))
     `(div (@ (style ,subtitle-style))
           ,(if link
-               `(a (@ (style ,link-style)
-                      (href ,link))
-                   ,(assq-ref-all-or-lang (assq-ref persona
-                                                    'job-title) locale))
-               (assq-ref-all-or-lang (assq-ref persona
-                                               'job-title) locale)))))
+             `(a (@ (style ,link-style)
+                    (href ,link))
+                 ,(assq-ref-all-or-lang (assq-ref persona
+                                                  'job-title) locale))
+             (assq-ref-all-or-lang (assq-ref persona
+                                             'job-title) locale)))))
 
 (define* (render-email #:key locale persona)
   (let ((email (personal-contact-value persona 'emails)))
     (and email
-         `(div (a (@ (style ,email-link-style)
-                     (href ,(string-append "mailto:" email)))
-                  ,email)))))
+      `(div (a (@ (style ,email-link-style)
+                  (href ,(string-append "mailto:" email)))
+               ,email)))))
 
 (define* (render-phone-number #:key locale persona)
   (let ((phone (personal-contact-value persona 'phone-numbers)))
     (and phone
-         `(div (a (@ (style ,email-link-style)
-                     (href ,(tel-url phone)))
-                  ,phone)))))
+      `(div (a (@ (style ,email-link-style)
+                  (href ,(tel-url phone)))
+               ,phone)))))
 
 (define* (render-blog-link #:key locale persona)
   (let ((blog (personal-link persona 'blog)))
     (and blog
-         `(div (a (@ (style ,link-style)
-                     (target "_blank")
-                     (rel "noopener noreferrer")
-                     (href ,(external-url blog)))
-                  "Blog")))))
+      `(div (a (@ (style ,link-style)
+                  (target "_blank")
+                  (rel "noopener noreferrer")
+                  (href ,(external-url blog)))
+               "Blog")))))
 
 (define* (render-code-link #:key locale persona)
   (let ((code (personal-link persona 'code)))
     (and code
-         `(div (a (@ (style ,link-style)
-                     (target "_blank")
-                     (rel "noopener noreferrer")
-                     (href ,(external-url code)))
-                  "Code")))))
+      `(div (a (@ (style ,link-style)
+                  (target "_blank")
+                  (rel "noopener noreferrer")
+                  (href ,(external-url code)))
+               "Code")))))
 
 (define* (render-linked-in-link #:key locale persona)
   (let ((linked-in (personal-link persona 'linked-in)))
     (and linked-in
-         `(div (a (@ (style ,link-style)
-                     (target "_blank")
-                     (rel "noopener noreferrer")
-                     (href ,(external-url linked-in)))
-                  "LinkedIn")))))
+      `(div (a (@ (style ,link-style)
+                  (target "_blank")
+                  (rel "noopener noreferrer")
+                  (href ,(external-url linked-in)))
+               "LinkedIn")))))
 
 (define* (render-address-lines #:key locale persona)
   `(div ,(string-join (map (lambda (address-line)
@@ -282,8 +282,8 @@
                      (and (not (string-null? text)) text)))
                  (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
-        '()
-        `((p (@ (style ,p-style)) ,(string-join skills ", "))))))
+      '()
+      `((p (@ (style ,p-style)) ,(string-join skills ", "))))))
 
 (define* (render-jobs #:key locale persona)
   (map (lambda (job)
@@ -299,7 +299,7 @@
                     (span (@ (style ,time-span-style))
                           ,(format-date-range
                             (assq-ref-all-or-lang (assq-ref job
-                                                           'time) locale))))
+                                                            'time) locale))))
                (div (@ (style ,location-div-style))
                     ,(assq-ref-all-or-lang (assq-ref job
                                                      'location) locale))
@@ -327,7 +327,7 @@
                     (span (@ (style ,time-span-style))
                           ,(format-date-range
                             (assq-ref-all-or-lang (assq-ref education
-                                                           'time) locale))))
+                                                            'time) locale))))
                (div (@ (style ,location-div-style))
                     ,(assq-ref-all-or-lang (assq-ref education
                                                      'location) locale))
@@ -345,78 +345,78 @@
 
 (define* (render-languages #:key locale persona)
   (if (eq? (language-proficiency-style persona) 'list)
-      (map (lambda (language)
-             `(p (@ (style ,p-style))
-                 ,@(language-line #:locale locale
-                                  #:persona persona
-                                  #:language language)))
-           (assq-ref persona 'languages))
-      `(div (@ (style "overflow-x: auto;"))
-        (table (@ (style ,table-style))
-               (thead (tr (th (@ (style ,th-style))
-                              ,(assq-ref-all-or-lang
-                                (assq-ref (assq-ref persona 'titles)
-                                          'language-name)
-                                locale))
-                          (th (@ (style ,th-style))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'reading)
-                                                     locale))
-                          (th (@ (style ,th-style))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'speaking)
-                                                     locale))
-                          (th (@ (style ,th-style))
-                              ,(assq-ref-all-or-lang (assq-ref (assq-ref
-                                                                persona
-                                                                'titles)
-                                                               'writing)
-                                                     locale))))
-               (tbody ,(map (lambda (l)
-                              `(tr (td (@ (style ,td-style))
-                                       (strong ,(assq-ref-all-or-lang (assq-ref
-                                                                       l
-                                                                       'name)
-                                                                      locale)))
-                                   (td (@ (style ,td-style))
-                                       ,(language-proficiency->string
-                                                                      #:persona
-                                                                      persona
-                                                                      #:locale
-                                                                      locale
-                                                                      #:level (assq-ref
-                                                                               (assq-ref
-                                                                                l
-                                                                                'proficiency)
-                                                                               'reading)))
-                                   (td (@ (style ,td-style))
-                                       ,(language-proficiency->string
-                                                                      #:persona
-                                                                      persona
-                                                                      #:locale
-                                                                      locale
-                                                                      #:level (assq-ref
-                                                                               (assq-ref
-                                                                                l
-                                                                                'proficiency)
-                                                                               'speaking)))
-                                   (td (@ (style ,td-style))
-                                       ,(language-proficiency->string
-                                                                      #:persona
-                                                                      persona
-                                                                      #:locale
-                                                                      locale
-                                                                      #:level (assq-ref
-                                                                               (assq-ref
-                                                                                l
-                                                                                'proficiency)
-                                                                               'writing)))))
-                            (assq-ref persona
-                                      'languages)))))))
+    (map (lambda (language)
+           `(p (@ (style ,p-style))
+               ,@(language-line #:locale locale
+                                #:persona persona
+                                #:language language)))
+         (assq-ref persona 'languages))
+    `(div (@ (style "overflow-x: auto;"))
+          (table (@ (style ,table-style))
+                 (thead (tr (th (@ (style ,th-style))
+                                ,(assq-ref-all-or-lang
+                                  (assq-ref (assq-ref persona 'titles)
+                                            'language-name)
+                                  locale))
+                            (th (@ (style ,th-style))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'reading)
+                                                       locale))
+                            (th (@ (style ,th-style))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'speaking)
+                                                       locale))
+                            (th (@ (style ,th-style))
+                                ,(assq-ref-all-or-lang (assq-ref (assq-ref
+                                                                  persona
+                                                                  'titles)
+                                                                 'writing)
+                                                       locale))))
+                 (tbody ,(map (lambda (l)
+                                `(tr (td (@ (style ,td-style))
+                                         (strong ,(assq-ref-all-or-lang (assq-ref
+                                                                         l
+                                                                         'name)
+                                                                        locale)))
+                                     (td (@ (style ,td-style))
+                                         ,(language-proficiency->string
+                                           #:persona
+                                           persona
+                                           #:locale
+                                           locale
+                                           #:level (assq-ref
+                                                    (assq-ref
+                                                     l
+                                                     'proficiency)
+                                                    'reading)))
+                                     (td (@ (style ,td-style))
+                                         ,(language-proficiency->string
+                                           #:persona
+                                           persona
+                                           #:locale
+                                           locale
+                                           #:level (assq-ref
+                                                    (assq-ref
+                                                     l
+                                                     'proficiency)
+                                                    'speaking)))
+                                     (td (@ (style ,td-style))
+                                         ,(language-proficiency->string
+                                           #:persona
+                                           persona
+                                           #:locale
+                                           locale
+                                           #:level (assq-ref
+                                                    (assq-ref
+                                                     l
+                                                     'proficiency)
+                                                    'writing)))))
+                              (assq-ref persona
+                                        'languages)))))))
 
 (define* (fundamental-main-body #:key locale persona)
   `((div (@ (style ,main-body-container-style))
@@ -434,62 +434,62 @@
                                     #:persona persona)
               ,(render-address-lines #:locale locale
                                      #:persona persona)))
-    
+
     ,@(if (null? (or (assq-ref persona 'short-intro) '()))
-          '()
-          `((h4 (@ (style ,h4-style))
-                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                           'titles)
-                                                 'short-intro) locale))
-            ,@(render-short-intro #:locale locale
-                                  #:persona persona)))
+        '()
+        `((h4 (@ (style ,h4-style))
+              ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                         'titles)
+                                               'short-intro) locale))
+          ,@(render-short-intro #:locale locale
+                                #:persona persona)))
 
     ,@(let ((skills (render-skills #:locale locale
                                    #:persona persona)))
-         (if (null? skills)
-             '()
-             `((h4 (@ (style ,h4-style))
-                   ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                              'titles)
-                                                    'skills) locale))
-               ,@skills)))
+        (if (null? skills)
+          '()
+          `((h4 (@ (style ,h4-style))
+                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                           'titles)
+                                                 'skills) locale))
+            ,@skills)))
 
     ,@(if (null? (or (assq-ref persona 'jobs) '()))
-          '()
-          `((h4 (@ (style ,h4-style))
-                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                           'titles)
-                                                 'work-experience) locale))
-            ,@(render-jobs #:locale locale
-                           #:persona persona)))
+        '()
+        `((h4 (@ (style ,h4-style))
+              ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                         'titles)
+                                               'work-experience) locale))
+          ,@(render-jobs #:locale locale
+                         #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'education) '()))
-          '()
-          `((h4 (@ (style ,h4-style))
-                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                           'titles)
-                                                 'education) locale))
-            ,@(render-education #:locale locale
-                                #:persona persona)))
+        '()
+        `((h4 (@ (style ,h4-style))
+              ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                         'titles)
+                                               'education) locale))
+          ,@(render-education #:locale locale
+                              #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'languages) '()))
-          '()
-          `((h4 (@ (style ,h4-style))
-                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                           'titles)
-                                                 'language) locale))
-            ,(render-languages #:persona persona
-                               #:locale locale)))
+        '()
+        `((h4 (@ (style ,h4-style))
+              ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                         'titles)
+                                               'language) locale))
+          ,(render-languages #:persona persona
+                             #:locale locale)))
 
     ,@(if (nil? (assq-ref persona 'driver-licenses))
-          '()
-          `((h4 (@ (style ,h4-style))
-                ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
-                                                           'titles)
-                                                 'driver-license)
-                                      locale))
-            ,(render-driver-licenses #:locale locale
-                                     #:persona persona)))
+        '()
+        `((h4 (@ (style ,h4-style))
+              ,(assq-ref-all-or-lang (assq-ref (assq-ref persona
+                                                         'titles)
+                                               'driver-license)
+                                     locale))
+          ,(render-driver-licenses #:locale locale
+                                   #:persona persona)))
 
     ,(unless (nil? (assq-ref persona
                              'interests-hobbies))

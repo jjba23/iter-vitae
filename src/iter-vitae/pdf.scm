@@ -24,12 +24,12 @@
 
 (define (executable-file? path)
   (catch #t
-    (lambda ()
-      (let ((info (stat path)))
-        (and (eq? (stat:type info) 'regular)
-             (not (zero? (logand (stat:mode info) #o111)))
-             path)))
-    (lambda args #f)))
+         (lambda ()
+           (let ((info (stat path)))
+             (and (eq? (stat:type info) 'regular)
+               (not (zero? (logand (stat:mode info) #o111)))
+               path)))
+         (lambda args #f)))
 
 (define (windows?)
   (or (getenv "WINDIR") (getenv "SystemRoot")))
@@ -39,13 +39,13 @@
 
 (define (program-extensions)
   (if (windows?)
-      (let ((pathext (getenv "PATHEXT")))
-        (if pathext
-            (map (lambda (extension)
-                   (string-downcase (string-trim-both extension)))
-                 (string-split pathext #\;))
-            '(".exe" ".cmd" ".bat" ".com")))
-      '("")))
+    (let ((pathext (getenv "PATHEXT")))
+      (if pathext
+        (map (lambda (extension)
+               (string-downcase (string-trim-both extension)))
+             (string-split pathext #\;))
+        '(".exe" ".cmd" ".bat" ".com")))
+    '("")))
 
 (define (find-in-path name)
   (let* ((path (or (getenv "PATH") ""))
@@ -64,7 +64,7 @@
   (cond
     ((or (not value) (string-null? value)) #f)
     ((or (string-contains value "/")
-         (string-contains value "\\"))
+       (string-contains value "\\"))
      (executable-file? value))
     (else (find-in-path value))))
 
@@ -79,87 +79,87 @@
              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
              "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
              (and (not (string-null? program-files))
-                  (in-vicinity program-files
-                               "Google/Chrome/Application/chrome.exe"))
+               (in-vicinity program-files
+                            "Google/Chrome/Application/chrome.exe"))
              (and (not (string-null? program-files-x86))
-                  (in-vicinity program-files-x86
-                               "Google/Chrome/Application/chrome.exe"))
+               (in-vicinity program-files-x86
+                            "Google/Chrome/Application/chrome.exe"))
              (and (not (string-null? local-app-data))
-                  (in-vicinity local-app-data
-                               "Google/Chrome/Application/chrome.exe"))
+               (in-vicinity local-app-data
+                            "Google/Chrome/Application/chrome.exe"))
              (and (not (string-null? local-app-data))
-                  (in-vicinity local-app-data
-                               "Microsoft/Edge/Application/msedge.exe"))
+               (in-vicinity local-app-data
+                            "Microsoft/Edge/Application/msedge.exe"))
              (and (not (string-null? local-app-data))
-                  (in-vicinity local-app-data
-                               "Chromium/Application/chrome.exe"))
+               (in-vicinity local-app-data
+                            "Chromium/Application/chrome.exe"))
              (and (not (string-null? program-files))
-                  (in-vicinity program-files
-                               "Chromium/Application/chrome.exe"))
+               (in-vicinity program-files
+                            "Chromium/Application/chrome.exe"))
              (and (not (string-null? program-files))
-                  (in-vicinity program-files
-                               "Microsoft/Edge/Application/msedge.exe"))))))
+               (in-vicinity program-files
+                            "Microsoft/Edge/Application/msedge.exe"))))))
 
 ;; `ITER_VITAE_BROWSER' is an escape hatch for an unusual installation.  When
 ;; it is set it wins; a typo must not silently select a different browser.
 (define (browser-command)
   (let ((explicit (getenv "ITER_VITAE_BROWSER")))
     (if explicit
-        (resolve-program explicit)
-        (or (find-in-path "google-chrome")
-            (find-in-path "google-chrome-stable")
-            (find-in-path "chromium")
-            (find-in-path "chromium-browser")
-            (find-in-path "ungoogled-chromium")
-            (find-in-path "microsoft-edge")
-            (find-in-path "brave-browser")
-            (find (lambda (path) (executable-file? path))
-                  (known-browser-paths))))))
+      (resolve-program explicit)
+      (or (find-in-path "google-chrome")
+        (find-in-path "google-chrome-stable")
+        (find-in-path "chromium")
+        (find-in-path "chromium-browser")
+        (find-in-path "ungoogled-chromium")
+        (find-in-path "microsoft-edge")
+        (find-in-path "brave-browser")
+        (find (lambda (path) (executable-file? path))
+              (known-browser-paths))))))
 
 ;; Encode a filesystem path for a file:// URL.  Slashes stay readable; spaces,
 ;; `#', `?' and non-ASCII bytes are percent-encoded.
 (define (unreserved-path-char? char)
   (or (char-alphabetic? char)
-      (char-numeric? char)
-      (member char '(#\/ #\- #\. #\_ #\~))))
+    (char-numeric? char)
+    (member char '(#\/ #\- #\. #\_ #\~))))
 
 (define (percent-encode-path path)
   (let loop ((characters (string->list path))
              (encoded '()))
     (if (null? characters)
-        (apply string-append (reverse encoded))
-        (let ((char (car characters)))
-          (if (unreserved-path-char? char)
-              (loop (cdr characters)
-                    (cons (string char) encoded))
-              (loop (cdr characters)
-                    (cons (call-with-output-string
-                            (lambda (port)
-                              (let ((bytes (string->utf8 (string char))))
-                                (let byte-loop ((index 0))
-                                  (when (< index (bytevector-length bytes))
-                                    (format port "%~2,'0X"
-                                            (bytevector-u8-ref bytes index))
-                                    (byte-loop (+ index 1)))))))
-                          encoded)))))))
+      (apply string-append (reverse encoded))
+      (let ((char (car characters)))
+        (if (unreserved-path-char? char)
+          (loop (cdr characters)
+                (cons (string char) encoded))
+          (loop (cdr characters)
+                (cons (call-with-output-string
+                        (lambda (port)
+                          (let ((bytes (string->utf8 (string char))))
+                            (let byte-loop ((index 0))
+                              (when (< index (bytevector-length bytes))
+                                (format port "%~2,'0X"
+                                        (bytevector-u8-ref bytes index))
+                                (byte-loop (+ index 1)))))))
+                      encoded)))))))
 
 (define (file-url path)
-  (let* ((path (canonicalize-path path))
-         (path (if (windows?)
-                   (string-replace-substring path "\\" "/")
-                   path))
-         (path (if (string-prefix? "/" path)
-                   path
-                   (string-append "/" path))))
-    (string-append "file://" (percent-encode-path path))))
+  (let* ((absolute (canonicalize-path path))
+         (slashed (if (windows?)
+                    (string-replace-substring absolute "\\" "/")
+                    absolute))
+         (rooted (if (string-prefix? "/" slashed)
+                   slashed
+                   (string-append "/" slashed))))
+    (string-append "file://" (percent-encode-path rooted))))
 
 (define (valid-pdf? path)
   (and (file-exists? path)
-       (let ((size (stat:size (stat path))))
-         (and (> size 4)
-              (call-with-input-file path
-                (lambda (port)
-                  (equal? (get-string-n port 4) "%PDF")))))))
+    (let ((size (stat:size (stat path))))
+      (and (> size 4)
+        (call-with-input-file path
+                              (lambda (port)
+                                (equal? (get-string-n port 4) "%PDF")))))))
 
 (define* (browser-arguments html pdf profile #:key old-headless?)
   (append
@@ -177,8 +177,8 @@
          (string-append "--user-data-dir=" profile)
          (string-append "--print-to-pdf=" pdf))
    (if (and (defined? 'getuid) (zero? (getuid)))
-       (list "--no-sandbox")
-       '())
+     (list "--no-sandbox")
+     '())
    (list (file-url html))))
 
 (define (run-browser browser arguments)
@@ -188,15 +188,15 @@
   ;; shell syntax.
   (let ((status
          (if (file-exists? "/bin/sh")
-             (apply system* "/bin/sh" "-c" "exec \"$@\" 2>/dev/null"
-                    "iter-vitae-browser" browser arguments)
-             (apply system* browser arguments))))
+           (apply system* "/bin/sh" "-c" "exec \"$@\" 2>/dev/null"
+                  "iter-vitae-browser" browser arguments)
+           (apply system* browser arguments))))
     (and status (zero? (status:exit-val status)))))
 
 (define* (render-html-to-pdf html pdf #:key browser)
   "Print @var{html} to @var{pdf} with headless Chromium/Chrome."
-  (let ((browser (or browser (browser-command))))
-    (unless browser
+  (let ((program (or browser (browser-command))))
+    (unless program
       (error (string-append
               "No Chromium or Chrome found for PDF output. Install one or "
               "set ITER_VITAE_BROWSER to its executable.")))
@@ -211,10 +211,10 @@
       (dynamic-wind
         (lambda () #t)
         (lambda ()
-          (unless (run-browser browser
+          (unless (run-browser program
                                (browser-arguments html pdf profile))
             ;; Chromium before 109 only understands the original spelling.
-            (unless (run-browser browser
+            (unless (run-browser program
                                  (browser-arguments html pdf profile
                                                     #:old-headless? #t))
               (error "The browser could not print the CV to PDF.")))

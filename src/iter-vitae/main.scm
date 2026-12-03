@@ -48,9 +48,9 @@
          ;; that size.
          (zoom (let ((value (option-ref options 'zoom #f)))
                  (and value
-                      (or (string->number value)
-                          (error "The --zoom option needs a number, e.g. --zoom 0.92:"
-                                 value)))))
+                   (or (string->number value)
+                     (error "The --zoom option needs a number, e.g. --zoom 0.92:"
+                            value)))))
          (locale (option-ref options
                              'locale "en"))
          (locales (option-ref options 'locales #f))
@@ -60,17 +60,17 @@
     (log-info
      "Iter Vitae: Generate an attractive, modern and customizable Curriculum Vitae/Resume")
     (if init
-        (run-wizard #:file (or file "./my-cv.scm")
-                    #:locale (string->symbol locale)
-                    #:locales locales)
-        (begin
-          (unless file
-            (error "The --file option is required (or use --init to create a persona)"))
-          (render-curriculum #:locale (string->symbol locale)
-                             #:destination destination
-                             #:resources resources
-                             #:format format
-                             #:zoom zoom
-                             #:all-locales? all-locales?
-                             #:all-themes? all-themes?
-                             #:file file)))))
+      (run-wizard #:file (or file "./my-cv.scm")
+                  #:locale (string->symbol locale)
+                  #:locales locales)
+      (begin
+        (unless file
+          (error "The --file option is required (or use --init to create a persona)"))
+        (render-curriculum #:locale (string->symbol locale)
+                           #:destination destination
+                           #:resources resources
+                           #:format format
+                           #:zoom zoom
+                           #:all-locales? all-locales?
+                           #:all-themes? all-themes?
+                           #:file file)))))

@@ -59,8 +59,8 @@
          #f)
         ((let ((after (+ at 1 (string-length class))))
            (or (>= after (string-length sheet))
-               (memv (string-ref sheet after)
-                     '(#\{ #\: #\, #\space #\newline #\tab #\> #\~))))
+             (memv (string-ref sheet after)
+                   '(#\{ #\: #\, #\space #\newline #\tab #\> #\~))))
          #t)
         (else (loop (+ at 1)))))))
 
@@ -71,7 +71,7 @@
       ((not slash)
        class)
       ((and (> slash 0)
-            (char=? (string-ref class (- slash 1)) #\\))
+         (char=? (string-ref class (- slash 1)) #\\))
        (substring class 0 (- slash 1)))
       (else (substring class 0 slash)))))
 
@@ -102,11 +102,11 @@
 ;; nothing, so the build says which one and fails; the sheets are written.
 (define steps
   (let ((sheet (call-with-input-file (cadr (car sheets))
-                 get-string-all)))
+                                     get-string-all)))
     (filter (lambda (class)
               (and (string-index class #\/)
-                   (defines-class? sheet (without-opacity-step class))
-                   (not (defines-class? sheet class))))
+                (defines-class? sheet (without-opacity-step class))
+                (not (defines-class? sheet class))))
             classes)))
 
 (unless (null? steps)

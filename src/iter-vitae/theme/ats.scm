@@ -179,19 +179,19 @@ li {
 (define (ats-safe-char? char)
   (let ((code (char->integer char)))
     (not (or (<= #x2190 code #x21FF)
-             (<= #x2300 code #x23FF)
-             (<= #x25A0 code #x25FF)
-             (<= #x2600 code #x27BF)
-             (<= #x2B00 code #x2BFF)
-             (<= #x1F000 code #x1FAFF)
-             ;; Zero-width and formatting characters.
-             (= code #x200B)
-             (= code #x200C)
-             (= code #x200D)
-             (= code #x2060)
-             (= code #xFEFF)
-             (= code #xFE0F)
-             (= code #x00AD)))))
+           (<= #x2300 code #x23FF)
+           (<= #x25A0 code #x25FF)
+           (<= #x2600 code #x27BF)
+           (<= #x2B00 code #x2BFF)
+           (<= #x1F000 code #x1FAFF)
+           ;; Zero-width and formatting characters.
+           (= code #x200B)
+           (= code #x200C)
+           (= code #x200D)
+           (= code #x2060)
+           (= code #xFEFF)
+           (= code #xFE0F)
+           (= code #x00AD)))))
 
 ;; Smart typography looks polished in a browser and confusing in a parser.
 ;; Replace the common curly quotes, dashes and bullets with their ASCII
@@ -206,18 +206,18 @@ li {
     (else char)))
 
 (define (ats-clean value)
-  (let* ((text (plain-text value))
-         (text (string-replace-substring text "=>" " - "))
-         (text (string-map ats-normalize-char text))
-         (text (string-filter ats-safe-char? text))
-         (text (string-join (string-tokenize text) " ")))
+  (let* ((plain (plain-text value))
+         (dashed (string-replace-substring plain "=>" " - "))
+         (mapped (string-map ats-normalize-char dashed))
+         (filtered (string-filter ats-safe-char? mapped))
+         (joined (string-join (string-tokenize filtered) " ")))
     ;; Removing an emoji can leave the space that surrounded it in front of a
     ;; full stop.  Tidy that, and the space that sometimes follows `('.
-    (let* ((text (regexp-substitute/global #f " +([.,;:!?])" text
-                                           'pre 1 'post))
-           (text (regexp-substitute/global #f "\\( +" text
-                                           'pre "(" 'post)))
-      text)))
+    (let* ((punctuated (regexp-substitute/global #f " +([.,;:!?])" joined
+                                                 'pre 1 'post))
+           (unspaced (regexp-substitute/global #f "\\( +" punctuated
+                                               'pre "(" 'post)))
+      unspaced)))
 
 ;; Persona fields are translation alists, but they may also contain inline
 ;; HTML.  Everything that reaches the page goes through this, so the theme
@@ -241,16 +241,16 @@ li {
 (define* (ats-title #:key persona locale title-key)
   (let ((titles (assq-ref persona 'titles)))
     (if (list? titles)
-        (ats-text (assq-ref titles title-key) locale)
-        "")))
+      (ats-text (assq-ref titles title-key) locale)
+      "")))
 
 (define* (ats-section #:key persona locale title-key body)
   (let ((heading (ats-title #:persona persona
                             #:locale locale
                             #:title-key title-key)))
     (if (or (string-null? heading) (null? body))
-        '()
-        `((h2 ,heading) ,@body))))
+      '()
+      `((h2 ,heading) ,@body))))
 
 ;; --- Sections ---
 
@@ -261,11 +261,11 @@ li {
   (let* ((title (ats-text (assq-ref persona 'job-title) locale))
          (link (job-title-link persona locale)))
     (if (string-null? title)
-        '()
-        `((p (@ (class "job-title"))
-             ,(if link
-                  `(a (@ (href ,link)) ,title)
-                  title))))))
+      '()
+      `((p (@ (class "job-title"))
+           ,(if link
+              `(a (@ (href ,link)) ,title)
+              title))))))
 
 (define* (render-contact #:key locale persona)
   (let* ((email (personal-contact-value persona 'emails))
@@ -278,34 +278,34 @@ li {
                  (lambda (entry)
                    (let ((value (personal-link persona (car entry))))
                      (and value
-                          `(a (@ (href ,(external-url value)))
-                              ,(string-append (cdr entry)
-                                              (ats-clean value))))))
+                       `(a (@ (href ,(external-url value)))
+                           ,(string-append (cdr entry)
+                                           (ats-clean value))))))
                  '((blog . "Blog: ")
                    (code . "Code: ")
                    (linked-in . "LinkedIn: "))))
          (items (append
                  (if email
-                     `((a (@ (href ,(string-append "mailto:"
-                                                   (ats-clean email))))
-                          ,(ats-clean email)))
-                     '())
+                   `((a (@ (href ,(string-append "mailto:"
+                                                 (ats-clean email))))
+                        ,(ats-clean email)))
+                   '())
                  (if phone
-                     `((a (@ (href ,(tel-url phone)))
-                          ,(ats-clean phone)))
-                     '())
+                   `((a (@ (href ,(tel-url phone)))
+                        ,(ats-clean phone)))
+                   '())
                  (if (string-null? address) '() (list address))
                  links)))
     (if (null? items)
-        '()
-        `((p (@ (class "contact"))
-             ,@(join-nodes items " | "))))))
+      '()
+      `((p (@ (class "contact"))
+           ,@(join-nodes items " | "))))))
 
 (define* (render-summary #:key locale persona)
   (filter-map (lambda (line)
                 (let ((text (ats-text line locale)))
                   (and (not (string-null? text))
-                       `(p ,text))))
+                    `(p ,text))))
               (or (assq-ref persona 'short-intro) '())))
 
 (define* (render-skills #:key locale persona)
@@ -314,14 +314,14 @@ li {
                                 (and (not (string-null? text)) text)))
                             (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
-        '()
-        `((p ,(string-join skills ", "))))))
+      '()
+      `((p ,(string-join skills ", "))))))
 
 (define* (render-bullets #:key locale experience)
   (filter-map (lambda (item)
                 (let ((text (ats-text item locale)))
                   (and (not (string-null? text))
-                       `(li ,text))))
+                    `(li ,text))))
               (or experience '())))
 
 (define* (render-entry #:key locale position name location time experience)
@@ -334,14 +334,14 @@ li {
          (bullets (render-bullets #:locale locale
                                   #:experience experience)))
     (and (not (string-null? heading))
-         `(div (@ (class "entry"))
-               (h3 ,heading)
-               ,@(if (string-null? meta)
-                     '()
-                     `((p (@ (class "meta")) ,meta)))
-               ,@(if (null? bullets)
-                     '()
-                     `((ul ,@bullets)))))))
+      `(div (@ (class "entry"))
+            (h3 ,heading)
+            ,@(if (string-null? meta)
+                '()
+                `((p (@ (class "meta")) ,meta)))
+            ,@(if (null? bullets)
+                '()
+                `((ul ,@bullets)))))))
 
 (define* (render-jobs #:key locale persona)
   (filter-map (lambda (job)
@@ -376,17 +376,17 @@ li {
                     (filter-map
                      (lambda (skill-key)
                        (let ((level (and (list? proficiency)
-                                         (assq-ref proficiency skill-key)))
+                                      (assq-ref proficiency skill-key)))
                              (label (ats-title #:persona persona
                                                #:locale locale
                                                #:title-key skill-key)))
                          (and level
-                              (let ((description
-                                     (proficiency-description #:persona persona
-                                                             #:locale locale
-                                                             #:level level)))
-                                (and description
-                                     (cons label description))))))
+                           (let ((description
+                                  (proficiency-description #:persona persona
+                                                           #:locale locale
+                                                           #:level level)))
+                             (and description
+                               (cons label description))))))
                      '(reading speaking writing)))
                    (detail
                     (cond
@@ -398,13 +398,13 @@ li {
                                      persona locale language)))
                          (if level (string-append " - " level) "")))
                       (else
-                       (string-append " - " (proficiency-phrase skills))))))
+                        (string-append " - " (proficiency-phrase skills))))))
               (and (not (string-null? name))
-                   `(li (strong ,name) ,detail))))
+                `(li (strong ,name) ,detail))))
           (or (assq-ref persona 'languages) '()))))
     (if (null? items)
-        '()
-        `((ul (@ (class "language-list")) ,@items)))))
+      '()
+      `((ul (@ (class "language-list")) ,@items)))))
 
 ;; Two interests written as sentences read badly when joined with a comma
 ;; ("... Org mode., Playing bass ...").  Use a space when an item already
@@ -412,11 +412,11 @@ li {
 (define (join-sentences items)
   (if (any (lambda (item)
              (or (string-suffix? "." item)
-                 (string-suffix? "!" item)
-                 (string-suffix? "?" item)))
+               (string-suffix? "!" item)
+               (string-suffix? "?" item)))
            items)
-      (string-join items " ")
-      (string-join items ", ")))
+    (string-join items " ")
+    (string-join items ", ")))
 
 (define* (render-additional #:key locale persona)
   (let* ((licenses (filter-map (lambda (license)
@@ -427,7 +427,7 @@ li {
                                   (let ((text (ats-text interest locale)))
                                     (and (not (string-null? text)) text)))
                                 (or (assq-ref persona 'interests-hobbies)
-                                    '())))
+                                  '())))
          (license-label (ats-title #:persona persona
                                    #:locale locale
                                    #:title-key 'driver-license))
@@ -436,20 +436,20 @@ li {
                                      #:title-key 'interests-hobbies)))
     (append
      (if (null? licenses)
-         '()
-         `((p (strong ,(string-append license-label ": "))
-                      ,(string-join licenses ", "))))
+       '()
+       `((p (strong ,(string-append license-label ": "))
+            ,(string-join licenses ", "))))
      (if (null? interests)
-         '()
-         `((p (strong ,(string-append interests-label ": "))
-                      ,(join-sentences interests)))))))
+       '()
+       `((p (strong ,(string-append interests-label ": "))
+            ,(join-sentences interests)))))))
 
 ;; --- Templates ---
 
 (define* (ats-html-template #:key title body locale persona resources)
   `("<!DOCTYPE html>"
     (html (@ (lang ,(locale-code locale))
-              ,@(document-zoom-attribute persona))
+             ,@(document-zoom-attribute persona))
           (head (meta (@ (charset "UTF-8")))
                 (meta (@ (name "viewport")
                          (content "width=device-width, initial-scale=1.0")))

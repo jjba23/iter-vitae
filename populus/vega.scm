@@ -84,7 +84,7 @@
         (5 . "Nativo o bilingüe"))))
 
 (define languages
-  '(    (en (name (en . "🇬🇧 English")
+  '((en (name (en . "🇬🇧 English")
               (nl . "🇬🇧 Engels")
               (es . "🇬🇧 Inglés"))
         (proficiency (reading . 5)

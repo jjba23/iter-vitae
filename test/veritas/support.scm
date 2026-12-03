@@ -55,7 +55,7 @@
   "Write @var{contents} to @var{path}, creating parent directories first."
   (make-directories (dirname path))
   (call-with-output-file path
-    (lambda (port) (display contents port)))
+                         (lambda (port) (display contents port)))
   path)
 
 ;; ---------------------------------------------------------------------------
@@ -217,10 +217,10 @@
   (write-file
    path
    (with-output-to-string
-     (lambda ()
-       (display "(define-module (iter-vitae persona)\n  #:declarative? #t)\n")
-       (for-each (lambda (pair)
-                   (format #t "(define ~a '~s)~%"
-                           (car pair)
-                           (cdr pair)))
-                 persona)))))
+    (lambda ()
+      (display "(define-module (iter-vitae persona)\n  #:declarative? #t)\n")
+      (for-each (lambda (pair)
+                  (format #t "(define ~a '~s)~%"
+                          (car pair)
+                          (cdr pair)))
+                persona)))))

@@ -587,11 +587,11 @@ a.fatum-role:hover {
 (define (footer-link persona key label)
   (let ((link (personal-link persona key)))
     (and link
-         `(li (a (@ (class "fatum-link")
-                     (target "_blank")
-                     (rel "noopener noreferrer")
-                     (href ,(external-url link)))
-                 ,label)))))
+      `(li (a (@ (class "fatum-link")
+                 (target "_blank")
+                 (rel "noopener noreferrer")
+                 (href ,(external-url link)))
+              ,label)))))
 
 (define* (page-footer #:key locale persona)
   `((footer (@ (class "fatum-footer"))
@@ -611,14 +611,14 @@ a.fatum-role:hover {
 (define* (render-profile-picture #:key locale persona)
   (let ((picture (persona-profile-picture persona)))
     (and picture
-         `(img (@ (class "fatum-portrait")
-                  (src ,picture)
-                  (alt ,(plain-text
-                         (assq-ref-all-or-lang (assq-ref persona
-                                                          'display-name)
-                                               locale)))
-                  (width "96")
-                  (height "96"))))))
+      `(img (@ (class "fatum-portrait")
+               (src ,picture)
+               (alt ,(plain-text
+                      (assq-ref-all-or-lang (assq-ref persona
+                                                      'display-name)
+                                            locale)))
+               (width "96")
+               (height "96"))))))
 
 (define* (render-display-name #:key locale persona)
   `(h1 (@ (class "fatum-name"))
@@ -630,27 +630,27 @@ a.fatum-role:hover {
         (title (assq-ref-all-or-lang (assq-ref persona
                                                'job-title) locale)))
     (if link
-        `(a (@ (class "fatum-role")
-               (href ,link))
-            ,title)
-        `(p (@ (class "fatum-role")) ,title))))
+      `(a (@ (class "fatum-role")
+             (href ,link))
+          ,title)
+      `(p (@ (class "fatum-role")) ,title))))
 
 (define* (render-contact #:key locale persona)
   (let ((email (personal-contact-value persona 'emails))
         (phone (personal-contact-value persona 'phone-numbers)))
     `((div (@ (class "fatum-contact"))
-            ,@(if email
-                  `((a (@ (href ,(string-append "mailto:" email)))
-                       ,email))
-                  '())
-            ,@(if phone
-                  `((a (@ (href ,(tel-url phone))) ,phone))
-                  '())
-            ,@(map (lambda (address-line)
-                     `(span (@ (class "fatum-address"))
-                            ,(assq-ref-all-or-lang address-line locale)))
-                   (assq-ref persona
-                             'address-lines))))))
+           ,@(if email
+               `((a (@ (href ,(string-append "mailto:" email)))
+                    ,email))
+               '())
+           ,@(if phone
+               `((a (@ (href ,(tel-url phone))) ,phone))
+               '())
+           ,@(map (lambda (address-line)
+                    `(span (@ (class "fatum-address"))
+                           ,(assq-ref-all-or-lang address-line locale)))
+                  (assq-ref persona
+                            'address-lines))))))
 
 (define* (render-short-intro #:key locale persona)
   `((div (@ (class "fatum-prose"))
@@ -667,15 +667,15 @@ a.fatum-role:hover {
                      (and (not (string-null? text)) text)))
                  (or (assq-ref persona 'skills) '()))))
     (if (null? skills)
-        '()
-        (fatum-section #:locale locale
-                       #:persona persona
-                       #:title-key 'skills
-                       #:body `((ul (@ (class "fatum-skills"))
-                                    ,@(map (lambda (skill)
-                                             `(li (@ (class "fatum-skill"))
-                                                  ,skill))
-                                           skills)))))))
+      '()
+      (fatum-section #:locale locale
+                     #:persona persona
+                     #:title-key 'skills
+                     #:body `((ul (@ (class "fatum-skills"))
+                                  ,@(map (lambda (skill)
+                                           `(li (@ (class "fatum-skill"))
+                                                ,skill))
+                                         skills)))))))
 
 ;;; A job and a degree print the same way: what it was, where, when, and what
 ;;; it involved.  One renderer means the two never drift apart.
@@ -690,28 +690,28 @@ a.fatum-role:hover {
                 (h3 (@ (class "fatum-position"))
                     ,(string-append
                       (assq-ref-all-or-lang (assq-ref entry
-                                                       'position)
+                                                      'position)
                                             locale)
                       ", ")
                     (span (@ (class "fatum-employer"))
                           ,(assq-ref-all-or-lang (assq-ref entry
-                                                            'name)
+                                                           'name)
                                                  locale)))
                 (span (@ (class "fatum-date"))
                       ,(format-date-range
                         (assq-ref-all-or-lang (assq-ref entry
-                                                         'time)
+                                                        'time)
                                               locale))))
            ,@(if (string-null? place)
-                 '()
-                 `((p (@ (class "fatum-place")) ,place)))
+               '()
+               `((p (@ (class "fatum-place")) ,place)))
            ,@(if (null? details)
-                 '()
-                 `((ul (@ (class "fatum-bullets"))
-                       ,@(map (lambda (item)
-                                `(li ,(assq-ref-all-or-lang item
-                                                            locale)))
-                              details))))))))
+               '()
+               `((ul (@ (class "fatum-bullets"))
+                     ,@(map (lambda (item)
+                              `(li ,(assq-ref-all-or-lang item
+                                                          locale)))
+                            details))))))))
 
 (define* (render-jobs #:key locale persona)
   (map (lambda (job)
@@ -729,38 +729,38 @@ a.fatum-role:hover {
 
 (define* (render-languages #:key locale persona)
   (if (eq? (language-proficiency-style persona) 'list)
-      `((ul (@ (class "fatum-plain"))
-            ,@(map (lambda (language)
-                     `(li ,@(language-line #:locale locale
-                                           #:persona persona
-                                           #:language language)))
-                   (assq-ref persona 'languages))))
-      (let* ((titles (assq-ref persona 'titles))
-             (title (lambda (key)
-                      (assq-ref-all-or-lang (assq-ref titles key) locale)))
-             ;; One proficiency per column, read from the same scale the
-             ;; plain-text theme uses, so the two can never drift apart.
-             (level (lambda (language column)
-                      (language-proficiency-label
-                       persona
-                       locale
-                       (assq-ref (assq-ref language 'proficiency) column)))))
-        `((div (@ (class "fatum-table-wrap"))
-               (table (@ (class "fatum-table"))
-                      (thead (tr (th ,(title 'language-name))
-                                 (th ,(title 'reading))
-                                 (th ,(title 'speaking))
-                                 (th ,(title 'writing))))
-                      (tbody
-                       ,@(map (lambda (language)
-                                `(tr (td ,(assq-ref-all-or-lang
-                                           (assq-ref language 'name)
-                                           locale))
-                                     (td ,(level language 'reading))
-                                     (td ,(level language 'speaking))
-                                     (td ,(level language 'writing))))
-                              (assq-ref persona
-                                        'languages)))))))))
+    `((ul (@ (class "fatum-plain"))
+          ,@(map (lambda (language)
+                   `(li ,@(language-line #:locale locale
+                                         #:persona persona
+                                         #:language language)))
+                 (assq-ref persona 'languages))))
+    (let* ((titles (assq-ref persona 'titles))
+           (title (lambda (key)
+                    (assq-ref-all-or-lang (assq-ref titles key) locale)))
+           ;; One proficiency per column, read from the same scale the
+           ;; plain-text theme uses, so the two can never drift apart.
+           (level (lambda (language column)
+                    (language-proficiency-label
+                     persona
+                     locale
+                     (assq-ref (assq-ref language 'proficiency) column)))))
+      `((div (@ (class "fatum-table-wrap"))
+             (table (@ (class "fatum-table"))
+                    (thead (tr (th ,(title 'language-name))
+                               (th ,(title 'reading))
+                               (th ,(title 'speaking))
+                               (th ,(title 'writing))))
+                    (tbody
+                     ,@(map (lambda (language)
+                              `(tr (td ,(assq-ref-all-or-lang
+                                         (assq-ref language 'name)
+                                         locale))
+                                   (td ,(level language 'reading))
+                                   (td ,(level language 'speaking))
+                                   (td ,(level language 'writing))))
+                            (assq-ref persona
+                                      'languages)))))))))
 
 (define* (render-driver-licenses #:key locale persona)
   `((ul (@ (class "fatum-plain"))
@@ -790,52 +790,52 @@ a.fatum-role:hover {
                               #:persona persona))
 
     ,@(if (null? (or (assq-ref persona 'short-intro) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'short-intro
-                         #:body (render-short-intro #:locale locale
-                                                    #:persona persona)))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'short-intro
+                       #:body (render-short-intro #:locale locale
+                                                  #:persona persona)))
 
     ,@(render-skills #:locale locale
                      #:persona persona)
 
     ,@(if (null? (or (assq-ref persona 'jobs) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'work-experience
-                         #:body (render-jobs #:locale locale
-                                             #:persona persona)))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'work-experience
+                       #:body (render-jobs #:locale locale
+                                           #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'education) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'education
-                         #:body (render-education #:locale locale
-                                                  #:persona persona)))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'education
+                       #:body (render-education #:locale locale
+                                                #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'languages) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'language
-                         #:body (render-languages #:locale locale
-                                                  #:persona persona)))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'language
+                       #:body (render-languages #:locale locale
+                                                #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'driver-licenses) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'driver-license
-                         #:body (render-driver-licenses #:locale locale
-                                                        #:persona persona)))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'driver-license
+                       #:body (render-driver-licenses #:locale locale
+                                                      #:persona persona)))
 
     ,@(if (null? (or (assq-ref persona 'interests-hobbies) '()))
-          '()
-          (fatum-section #:locale locale
-                         #:persona persona
-                         #:title-key 'interests-hobbies
-                         #:body (render-interests-hobbies #:locale locale
-                                                          #:persona persona)))))
+        '()
+        (fatum-section #:locale locale
+                       #:persona persona
+                       #:title-key 'interests-hobbies
+                       #:body (render-interests-hobbies #:locale locale
+                                                        #:persona persona)))))

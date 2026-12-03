@@ -1,0 +1,47 @@
+# iter-vitae
+#
+# SPDX-License-Identifier: MIT
+# Copyright © Josep Bigorra <jjbigorra@gmail.com>
+#
+# What sift formats and lints with, so the decisions live in the repository
+# instead of in a flag somebody has to remember.  `maak fmt` writes the
+# formatting and `maak lint` is the gate: the formatting is checked, and every
+# warning is read.
+
+dialect: scheme
+
+# This is Guile, and every `cond` and `case` clause in the tree is written with
+# parentheses.  A formatter that bracketed them would rewrite the files it is
+# supposed to be checking, and a diff full of bracket churn hides the one line
+# that changed.
+brackets: parens
+
+# A warning or an error fails the gate, an informational suggestion does not.
+# Complexity and naming advice is worth reading and not worth blocking a
+# release over.
+severity: warning
+
+# The width rule is excluded rather than configured: the persona files under
+# `populus/` are Scheme data whose values are prose in three languages, and a
+# wrapped string is not a wrapped string, it is a concatenation nobody asked to
+# read.  The formatter keeps the line breaks that are already there, which is
+# the part worth checking.
+line-length: 96
+
+# Three rules are excluded, each for a reason rather than for quiet.  They are
+# sift's findings about *this* tree, not a wish to be told less:
+#
+# - `sxml-empty-element` reads HTML void elements and `,@` splices as empty
+#   containers.  `(meta (@ (charset "UTF-8")))` and `(hr (@ ...))` are void
+#   tags that must serialize as `<meta ... />`, and an element whose children
+#   are splices is not empty at all.
+# - `sxml-attributes` reads Guile's module-ref shorthand `(@ (maak maak) run)`
+#   as an SXML attribute list that is out of place.
+# - `quasiquote-dotted-unquote` asks for `(key unquote value)` where the tree
+#   writes `(key . ,value)`, which is the spelling the README, the personas and
+#   the field reference all use for a dotted pair in a quasiquote.
+exclude-checkers:
+  - line-length
+  - sxml-empty-element
+  - sxml-attributes
+  - quasiquote-dotted-unquote

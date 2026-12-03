@@ -57,7 +57,7 @@ jobs:
     name: 🧱 Byggsteg
     uses: jjba23/byggsteg-github/.github/workflows/byggsteg.yml@v0.1.2
     with:
-      tasks: maak-test
+      tasks: maak-lint maak-test
       branch-name: ${{ github.event.pull_request.head.ref }}
       clone-url: ${{ github.event.pull_request.head.repo.clone_url }}
       timeout-minutes: 60

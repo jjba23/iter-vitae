@@ -59,7 +59,7 @@
                               (format #f format-string
                                       (search-input-file inputs
                                                          (string-append "bin/"
-                                                          program)))))))
+                                                                        program)))))))
                         '(("dirname " "dirname" "~s ")
                           ("exec guile " "guile" "exec ~s "))))))))
     (inputs (list guile-3.0 bash-minimal coreutils))
