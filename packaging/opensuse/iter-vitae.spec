@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit VERITAS_RUN_BENCHMARKS=false guile --fresh-auto-compile -
 %{_datadir}/iter-vitae/resources
 
 %changelog
+* Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.1
+- The README demo shows every theme: `scripts/generate-demo` reads its list from `(iter-vitae theme registry)` instead of carrying its own, so `lapis` is in the tour, the frame order and the counter follow that list, and a theme added to the registry without a label stops the script rather than silently missing the GIF.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.0
 - A release that gives the CV a design: `fatum` is set as a warm editorial card -- one sans type scale, hairline rules drawn from one token, accent bullets, a 46rem measure -- follows the reader's `prefers-color-scheme`, prints from pinned light tokens, and fetches nothing but the three self-hosted faces. Every theme is now held to naming only classes its own stylesheet paints, so a pruned sheet can no longer drop a rule the page relies on; `-f` and `-d` work as the help text says.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.0
