@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit VERITAS_RUN_BENCHMARKS=false guile --fresh-auto-compile -
 %{_datadir}/iter-vitae/resources
 
 %changelog
+* Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.7.0
+- A release that gives the CV a design: `fatum` is set as a warm editorial card -- one sans type scale, hairline rules drawn from one token, accent bullets, a 46rem measure -- follows the reader's `prefers-color-scheme`, prints from pinned light tokens, and fetches nothing but the three self-hosted faces. Every theme is now held to naming only classes its own stylesheet paints, so a pruned sheet can no longer drop a rule the page relies on; `-f` and `-d` work as the help text says.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.6.0
 - The stylesheets a CV embeds are generated rather than downloaded: `maak olive-css' fetches the two sheets the pinned Olive CSS release (2.3.0) ships and keeps only the rules `src' reaches -- the themes' SXML attributes and the quoted lists they hand to `mk-class' -- so a theme inlines 6.5 KB instead of 2 MB, and a rendered CV is 26 KB of self-contained HTML rather than two megabytes.  The sheets come from a release tag rather than from a branch, and the build names any class the themes ask for that no sheet defines, refusing to write them while a class needs an opacity step Olive CSS does not generate.
 * Wed Dec 02 2026 Josep Bigorra <jjbigorra@gmail.com> - 1.5.16
