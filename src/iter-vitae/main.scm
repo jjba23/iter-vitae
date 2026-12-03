@@ -15,7 +15,11 @@
 (define* (main #:key (args (command-line)))
   (let* ((option-spec '((locale (single-char #\l)
                                 (value #t))
-                        (destination (single-char #\o)
+                        ;; The single-character options are the ones
+                        ;; `--help' prints: a launcher, a README and a
+                        ;; wizard that disagree about `-f' is a bug the user
+                        ;; finds first.
+                        (destination (single-char #\d)
                                      (value #t))
                         (resources (single-char #\r)
                                    (value #t))
@@ -25,7 +29,7 @@
                         (all-locales)
                         (all-themes)
                         (locales (value #t))
-                        (file (single-char #\p)
+                        (file (single-char #\f)
                               (value #t))))
 
          (options (getopt-long args option-spec))

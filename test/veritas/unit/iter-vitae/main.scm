@@ -55,6 +55,26 @@
                         ((assert-not-contains #:expect output
                                               #:got "(\"guile\"")
                          vc)))))))
+         (test "accepts the short options the help documents"
+               (lambda (vc)
+                 (call-with-temp-dir
+                  (lambda (root)
+                    (let* ((file (in-vicinity root "persona.scm"))
+                           (resources (make-resources
+                                       (in-vicinity root "resources")))
+                           (destination (in-vicinity root "dist")))
+                      (persona-file file (with-theme sample-persona 'fatum))
+                      (let-values (((status output)
+                                    (run-guile "-c"
+                                               "((@(iter-vitae main) main))"
+                                               "-f" file
+                                               "-d" destination
+                                               "-l" "en"
+                                               "-r" resources)))
+                        ((assert-equal #:expect 0 #:got status) vc)
+                        ((assert-true (file-exists?
+                                       (in-vicinity destination "index.html")))
+                         vc)))))))
          (test "honours the locale argument"
                (lambda (vc)
                  (call-with-temp-dir
