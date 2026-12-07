@@ -95,6 +95,8 @@ VERITAS_TEST_TYPE=unit VERITAS_RUN_BENCHMARKS=false guile --fresh-auto-compile -
 %{_datadir}/iter-vitae/resources
 
 %changelog
+* Mon Dec 07 2026 Josep Bigorra <jjbigorra@gmail.com> - 2.1.2
+- Pin Guix master and the channel that carries jointhefreeworld 2.0.14, and relock the flake inputs.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 2.1.1
 - The Albert Heijn entry of the bundled CV reads like a CV again: five one-sentence bullets in place of six that named internal systems, environment names and library details. They say what the work was — leading a Kotlin backend, landing an API contract change with the teams that consume it, rotating a database credential without downtime, owning the security baseline, raising the quality bar — and leave the architecture where it belongs. The shorter entry also lets the page be printed at 0.92 instead of 0.88, the same two A4 pages in English, Dutch and Spanish in slightly larger type; 0.93 was measured as the largest scale all three still fit in.
 * Thu Dec 03 2026 Josep Bigorra <jjbigorra@gmail.com> - 2.1.0
